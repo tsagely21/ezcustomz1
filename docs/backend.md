@@ -18,7 +18,8 @@ Supabase project `umvdxjnhzehcoujrishh`. Base tables, `bookings` RPCs and `is_ad
 - Owner reviews every quote before any deposit (instant pay-after-quote was tried and removed; don't re-add).
 - Only the signature-verified webhook confirms. `stripe_events` + `payment_intent_id` = idempotent; `lock_day()` advisory lock + `bookings_reject_held` / `bookings_guard_held` stop double booking. Late/duplicate payments -> `pay_status='conflict'`.
 - Refunds in Stripe Dashboard; `charge.refunded` only records them. Payment methods come from Dashboard settings (API rejects `payment_method_types`). Functions use `npm:stripe@22.6.2`.
-- Terms (`terms.html`, `get_deposit_terms`): published versions immutable; each acceptance snapshots text into `deposit_agreements`.
+- `admin_reschedule` moves confirmed/conflict bookings (old day -> Days off) and unpaid ones (`none`/`awaiting`: date and hold move, stay pending).
+- Terms (`terms.html`, `get_deposit_terms`): published versions immutable; each acceptance snapshots text into `deposit_agreements`. Active: v2 (adds sec. 4, no liability for damage after pickup + full payment; short checkbox).
 - **Test mode only** until secret `STRIPE_ALLOW_LIVE=true`.
 
 ## Materials — `materials.sql`
