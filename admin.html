@@ -337,11 +337,11 @@ function share(b){const l=location.origin+'/pay.html?t='+b.pay_token,ph=(b.phone
   return `<div class="box"><b>Customer's deposit link</b><div class="lnk"><input readonly value="${esc(l)}" aria-label="Deposit link"><button type="button" data-x="copy" data-v="${esc(l)}">Copy link</button>
   <a href="sms:${esc(ph)}?&body=${esc(encodeURIComponent(t))}">Text it</a><a href="mailto:${esc(b.email)}?subject=${esc(encodeURIComponent('Your EZ CUSTOMZ quote is approved'))}&body=${esc(encodeURIComponent(t))}">Email it</a><a href="${esc(l)}" target="_blank" rel="noopener">Preview</a></div></div>`}
 const move=b=>`<form class="box" data-f="move" data-id="${b.id}"><b>Reschedule</b><div class="rr"><label>New date<input type="date" name="d" required min="${isoD(new Date(Date.now()+864e5))}"></label></div><button class="full">Move to this date</button>
-  <p class="note" style="margin:6px 0 0">${b.status==='approved'?'The old date goes to your days off in Calendar, so it stays blocked until you remove it there.':'Confirms the booking on the new date.'}</p></form>`;
+  <p class="note" style="margin:6px 0 0">${b.status==='approved'?'The old date goes to your days off in Calendar, so it stays blocked until you remove it there.':b.pay_status==='conflict'?'Confirms the booking on the new date.':b.pay_status==='awaiting'?'The hold and deposit link move to the new date.':'Changes the requested date. It stays unpaid.'}</p></form>`;
 function actions(b){const A=(a,c,t)=>`<button class="${c}" data-a="${a}" data-id="${b.id}">${t}</button>`;
   if(b.pay_status==='conflict')return move(b)+`<div class="acts">${A('decline_booking','dec','Decline')}</div>`;
-  if(b.status==='pending'&&b.pay_status==='awaiting')return share(b)+linkForm(b,b.estimate_cents,b.deposit_cents,'Change amounts or extend the hold')+`<div class="acts">${A('admin_release_hold','cnl','Release hold')}${A('decline_booking','dec','Decline')}</div>`;
-  if(b.status==='pending')return linkForm(b,fromSel(b,/Estimate: \$([\d,.]+)/),fromSel(b,/Deposit to schedule: \$([\d,.]+)/),'Approve the quote and request a deposit')+`<div class="acts">${A('approve_booking','acc','Confirm without deposit')}${A('decline_booking','dec','Decline')}</div>`;
+  if(b.status==='pending'&&b.pay_status==='awaiting')return share(b)+linkForm(b,b.estimate_cents,b.deposit_cents,'Change amounts or extend the hold')+move(b)+`<div class="acts">${A('admin_release_hold','cnl','Release hold')}${A('decline_booking','dec','Decline')}</div>`;
+  if(b.status==='pending')return linkForm(b,fromSel(b,/Estimate: \$([\d,.]+)/),fromSel(b,/Deposit to schedule: \$([\d,.]+)/),'Approve the quote and request a deposit')+move(b)+`<div class="acts">${A('approve_booking','acc','Confirm without deposit')}${A('decline_booking','dec','Decline')}</div>`;
   if(b.status==='approved')return `<form class="box" data-f="est" data-id="${b.id}"><b>Final price</b><div class="rr"><label>Adjusted total ($), only after the customer approves<input name="e" inputmode="decimal" required value="${esc(dol(b.estimate_cents))}"></label></div>
     <div class="acts"><button>Update total</button><button type="button" data-x="bal" data-id="${b.id}" data-v="${b.balance_paid_at?0:1}">${b.balance_paid_at?'Undo paid in full':'Mark balance paid'}</button></div></form>`+move(b)+`<div class="acts">${A('cancel_booking','cnl','Cancel booking')}${A('delete_booking','dec','Delete')}</div>`;
   return `<form class="box" data-f="restore" data-id="${b.id}"><b>Restore this booking</b><p class="note" style="margin:0 0 6px">Cancelled or declined by mistake? Put it back.</p>
@@ -391,7 +391,7 @@ $('list').onsubmit=e=>{e.preventDefault();const f=e.target,F=f.elements,id=f.dat
   if(f.dataset.f==='restore'){const to=F.to.value;
     if(!confirm(`Restore this booking to ${to==='approved'?'Confirmed':'New requests'} on ${fmtD(F.d.value)}?`+(to==='approved'?' The whole day will be blocked on the public calendar.':'')))return;
     return act(btn,'admin_restore_booking',{p_id:id,p_to:to,p_date:F.d.value},to==='approved'?'approved':'pending')}
-  if(f.dataset.f==='move'){if(!confirm('Move this booking to '+fmtD(F.d.value)+'?'))return;return act(btn,'admin_reschedule',{p_id:id,p_date:F.d.value},'approved')}};
+  if(f.dataset.f==='move'){if(!confirm('Move this booking to '+fmtD(F.d.value)+'?'))return;return act(btn,'admin_reschedule',{p_id:id,p_date:F.d.value},RB[id].status==='approved'||RB[id].pay_status==='conflict'?'approved':null)}};
 
 /* payments: proof of agreement + payment history */
 async function loadPay(){

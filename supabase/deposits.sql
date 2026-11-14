@@ -239,7 +239,8 @@ begin
   if not found then raise exception 'not_found'; end if;
 end $$;
 
--- Move a confirmed booking (or a paid-but-conflicted one) to another free day. The old day goes to Days off for the owner to release.
+-- Move a booking to another free day: confirmed or paid-but-conflicted ones (old day goes to Days off for the owner
+-- to release), or unpaid requests (new, or waiting on a deposit; the hold moves with it and they stay unpaid).
 create or replace function public.admin_reschedule(p_id uuid, p_date date)
 returns void language plpgsql security definer set search_path = public as $$
 declare b public.bookings;
@@ -247,9 +248,18 @@ begin
   if not public.is_admin() then raise exception 'not_admin'; end if;
   select * into b from public.bookings where id = p_id for update;
   if not found then raise exception 'not_found'; end if;
-  if not (b.status = 'approved' or b.pay_status = 'conflict') then raise exception 'not_approved'; end if;
+  if not (b.status = 'approved' or b.pay_status = 'conflict' or (b.status = 'pending' and b.pay_status in ('none', 'awaiting')))
+    then raise exception 'not_approved'; end if;
   if p_date is null or p_date <= (now() at time zone 'America/Chicago')::date then raise exception 'invalid_date'; end if;
-  if p_date = b.slot_date and b.status = 'approved' then return; end if;
+  if p_date = b.slot_date and b.pay_status <> 'conflict' then return; end if;
+  if b.status = 'pending' and b.pay_status in ('none', 'awaiting') then
+    perform public.lock_day(p_date);
+    if public.day_taken(p_date, b.squeeze, p_id) then raise exception 'slot_taken'; end if;
+    if exists (select 1 from public.blocked_days where day = p_date) then raise exception 'day_blocked'; end if;
+    if public.day_held(p_date, p_id) then raise exception 'slot_held'; end if;
+    update public.bookings set slot_date = p_date where id = p_id;
+    return;
+  end if;
   perform public.lock_day(p_date);
   if public.day_taken(p_date, b.squeeze, p_id) then raise exception 'slot_taken'; end if;
   if exists (select 1 from public.blocked_days where day = p_date) then raise exception 'day_blocked'; end if;
