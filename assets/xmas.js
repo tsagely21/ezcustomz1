@@ -1,7 +1,8 @@
 /* CHRISTMAS SALE + DECOR: edit off/end here. After end the sale and all decor switch off on their own.
    To remove: delete this file, xmas.css and the two tags before </head> in index, reviews and gallery. */
 window.XMAS=(function(){
-var off=150,end='2026-12-25',today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'}),live=today<=end;
+var off=150,end='2026-12-25',today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'}),live=today<=end,tg=today==='2026-11-26'?50:0; /* Thanksgiving: extra $50 off each service, today only */
+off+=tg;
 if(!live)return{off:off,end:end,live:false};
 document.documentElement.classList.add('xmas');
 var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -21,10 +22,10 @@ function ready(){
   var b=document.body,h=document.querySelector('header'),hero=document.querySelector('.hero'),hi=document.querySelector('.hero-in');
   var q=hero?'#quote':'index.html#quote';
   /* sale strip on every page */
-  var st=document.createElement('a');st.className='xstrip';st.href=q;st.innerHTML='<b>Christmas Sale</b><span>$'+off+' off starlights, $100 off ambient lighting</span><em>'+days()+'</em>';
+  var st=document.createElement('a');st.className='xstrip';st.href=q;st.innerHTML=(tg?'<b>Thanksgiving Day: extra $'+tg+' off</b>':'<b>Christmas Sale</b>')+'<span>$'+off+' off starlights, $'+(100+tg)+' off ambient lighting</span><em>'+(tg?'Today only':days())+'</em>';
   if(h){h.parentNode.insertBefore(st,h);h.insertAdjacentHTML('afterend',lights());var lg=h.querySelector('.logo');if(lg)lg.insertAdjacentHTML('beforeend',HAT)}
   /* hero: headline tag, ornaments, flying sleigh */
-  if(hero){if(hi)hi.insertAdjacentHTML('afterbegin','<p class="xtag"><span>Christmas Sale</span> $'+off+' off, through Dec 25</p>');
+  if(hero){if(hi)hi.insertAdjacentHTML('afterbegin','<p class="xtag"><span>Christmas Sale</span> $'+off+(tg?' off today only (extra $'+tg+' for Thanksgiving)':' off, through Dec 25')+'</p>');
     hero.insertAdjacentHTML('beforeend',orn('o1','#e0202f',54)+orn('o2','#1fae5f',110)+orn('o3','#e9b93a',24)+'<div class="xsl">'+SLEIGH+'</div>')}
   /* gifts + snowdrift at the bottom of the page */
   var f=document.querySelector('footer');if(f){f.classList.add('xf');f.insertAdjacentHTML('beforebegin','<div class="xdrift" aria-hidden="true"><div class="xgifts">'+GIFT('a','#e0202f','#ffd34d')+GIFT('b','#1fae5f','#fff')+GIFT('c','#7a35ff','#ff8fb0')+'</div><svg viewBox="0 0 1440 70" preserveAspectRatio="none"><path d="M0 70V34c110-30 220-30 340-8s230 26 360 2 250-30 380-6 240 24 360 2v48z" fill="#f4f7ff"/></svg></div>')}
@@ -38,5 +39,5 @@ function snow(){var c=document.createElement('canvas'),x=c.getContext('2d'),W,H,
   var t0=0;(function f(t){requestAnimationFrame(f);if(document.hidden)return;var dt=Math.min(40,t-t0||16)/16;t0=t;x.clearRect(0,0,W,H);x.fillStyle='#fff';
     F.forEach(function(a){a.y+=a.s*dt;a.x+=Math.sin(t/1400+a.p)*.3*dt;if(a.y>H+4){a.y=-4;a.x=Math.random()*W}x.globalAlpha=a.o;x.beginPath();x.arc(a.x,a.y,a.r,0,6.3);x.fill()})})(0)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();
-return{off:off,end:end,live:true};
+return{off:off,aoff:100+tg,tg:tg,end:end,live:true};
 })();

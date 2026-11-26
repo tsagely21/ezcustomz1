@@ -728,7 +728,7 @@ const veh=()=>{const om=$('mk').value==='Other',od=$('md').value===OTH,t=$('vtr'
 /* CHRISTMAS SALE: edit in assets/xmas.js. After XMAS.end the page charges the regular prices above on its own. */
 const X=window.XMAS||{},SALE_OFF=X.live?X.off:0,usd$=n=>'$'+n.toLocaleString();
 /* AMBIENT LIGHTING (trial): package priced by body type [name, coupe/sedan, truck/SUV] + add-ons. AMBK=0 = old flat AMB_OLD price, no options. AOFF = Christmas $100 off. */
-const AMBK=1,AMB_OLD=400,AOFF=SALE_OFF?100:0,AK=[['Doors + dash',500,700],['Doors + dash + console',600,800]];
+const AMBK=1,AMB_OLD=400,AOFF=SALE_OFF?(X.aoff||100):0,AK=[['Doors + dash',500,700],['Doors + dash + console',600,800]];
 let ak=-1;
 $('xs').innerHTML='<option value="0">None</option>'+[...Array(10).keys()].map(i=>`<option value="${i+1}">${i+1} strip${i?'s':''}: +${usd$(25*(i+1))}</option>`).join('');
 const vcat=()=>(CAT[$('mk').value]||{})[$('md').value];
@@ -750,7 +750,7 @@ function price(){const tt=!!$('tt').value,i=$('pkg').selectedIndex;
   $('pkg').selectedIndex=i}
 price();
 $('tt').addEventListener('change',()=>{price();rec()});
-if(SALE_OFF)$('xnote').hidden=false;
+if(SALE_OFF){$('xnote').hidden=false;if(X.tg)$('xnote').textContent='Thanksgiving Day: $'+SALE_OFF+' off every package today only. Old price crossed out.'}
 function chips(){
   const g=$('pg');if(!g)return;
   g.innerHTML=[...$('pkg').options].filter(o=>o.dataset.n).map(o=>{
@@ -783,7 +783,7 @@ function sync(){
   if(am&&AMBK){aAdd().forEach(i=>opt.push(i.value));const x=+$('xs').value;if(x)opt.push(x+' extra strip'+(x>1?'s':''))}
   const sq=$('sq').checked,sub=st&&tot?tot:0,amb=am?aPrice():0,amount=sub+amb+(sq?250:0),q=!amount&&sp,a=$('amt');
   a.classList.toggle('q',q);
-  const sv=(sub?SALE_OFF:0)+(amb?AOFF:0);$('xsave').hidden=!sv;$('xsave').textContent=sv?'Christmas sale: you save '+usd$(sv):'';
+  const sv=(sub?SALE_OFF:0)+(amb?AOFF:0);$('xsave').hidden=!sv;$('xsave').textContent=sv?(X.tg?'Thanksgiving sale':'Christmas sale')+': you save '+usd$(sv):'';
   a.innerHTML=amount?'$'+amount.toLocaleString()+'<small>USD</small>':q?'Custom quote':'&mdash;';
   const bits=[];if(st&&tot)bits.push('starlight package and options');if(amb)bits.push('ambient lighting');if(sq)bits.push('squeeze-in');
   $('help').textContent=amount?'Estimated '+bits.join(' + ')+'.'+(sp?' Speaker build is quoted separately.':'')+(st&&!tot?' Pick a package to add it.':'')+(am&&!amb?' Pick a lighting package to add it.':''):q?'Final pricing follows review of your speaker build.':'Pick a package to see your estimate.';
