@@ -650,6 +650,7 @@ addEventListener('DOMContentLoaded',()=>fetch(SUPABASE_URL+'/rest/v1/rpc/get_gal
           </div>
           <div class="pick"><small>Your preferred day</small><b id="pk">No date selected yet</b><button type="button" id="clr" hidden>Clear date</button></div>
         </div>
+        <p class="note" id="cno" hidden>We're fully booked for now. Call or text us and we'll find a time.</p>
       </fieldset>
 
       <fieldset>
@@ -895,9 +896,13 @@ async function loadTaken(){
     if(!bk&&!off&&!hd)return;taken.clear();sqz.clear();(sz||[]).forEach(x=>sqz.add(x.day));(bk||[]).forEach(x=>taken.add(x.slot_date));(off||[]).forEach(x=>taken.add(x.day));(hd||[]).forEach(x=>taken.add(x.day));
   }catch(_){}
   if(sel&&shut(iso(sel))){sel=null;pick();return} // chosen day just became unavailable
+  if(!sel&&vy===minD.getFullYear()&&vm===minD.getMonth()){ // first load: jump to the first month with an open day
+    let d=new Date(minD);while(d<=maxD&&!avail(d))d.setDate(d.getDate()+1);
+    if(d<=maxD){vy=d.getFullYear();vm=d.getMonth()}else $('cno').hidden=false}
   cal();
 }
 const shut=k=>taken.has(k)&&!($('sq').checked&&sqz.has(k));
+const avail=dt=>!(dt<minD||dt>maxD||dt.getDay()===0||BLOCKED.includes(iso(dt))||shut(iso(dt)));
 const BLOCKED=[]; // booked dates to grey out, like '2026-10-14'
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 let vy=minD.getFullYear(),vm=minD.getMonth(),sel=null;
@@ -905,7 +910,7 @@ function cal(){
   $('cm').textContent=MN[vm]+' '+vy;
   const first=new Date(vy,vm,1).getDay(),days=new Date(vy,vm+1,0).getDate();
   let h='';for(let i=0;i<first;i++)h+='<span></span>';
-  for(let d=1;d<=days;d++){const dt=new Date(vy,vm,d),off=dt<minD||dt>maxD||dt.getDay()===0||BLOCKED.includes(iso(dt))||shut(iso(dt)),on=sel&&+sel===+dt;
+  for(let d=1;d<=days;d++){const dt=new Date(vy,vm,d),off=!avail(dt),on=sel&&+sel===+dt;
     h+=`<button type="button" class="day${on?' sel':''}" data-d="${d}" ${off?'disabled':''} aria-pressed="${!!on}" aria-label="${dt.toLocaleDateString('en-US',fmt)}">${d}</button>`}
   $('cd').innerHTML=h;
   $('cp').disabled=vy===minD.getFullYear()&&vm===minD.getMonth();
