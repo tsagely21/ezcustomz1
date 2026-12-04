@@ -310,6 +310,7 @@ main{background:radial-gradient(60% 260px at 100% 0,rgba(143,79,224,.14),transpa
 .type:has(input:checked)::after{color:var(--org)}
 .group{border-left-color:var(--org)}
 .day.sel{background:linear-gradient(135deg,#d65cff,#b026d8);box-shadow:0 6px 16px -4px var(--glow-o)}
+.day.soon:not(.sel){box-shadow:inset 0 0 0 1.5px #d65cff}
 .pg button[aria-pressed=true]{border-color:var(--org);box-shadow:inset 0 0 0 1px var(--org),0 10px 24px -14px var(--glow-o);background:color-mix(in srgb,var(--org) 9%,var(--card))}
 .pg .now{color:var(--org-d)}
 .pg .tag{background:var(--org);color:#fff}
@@ -650,6 +651,7 @@ addEventListener('DOMContentLoaded',()=>fetch(SUPABASE_URL+'/rest/v1/rpc/get_gal
           </div>
           <div class="pick"><small>Your preferred day</small><b id="pk">No date selected yet</b><button type="button" id="clr" hidden>Clear date</button></div>
         </div>
+        <p class="note" id="csq" aria-live="polite" hidden></p>
         <p class="note" id="cno" hidden>We're fully booked for now. Call or text us and we'll find a time.</p>
       </fieldset>
 
@@ -897,21 +899,22 @@ async function loadTaken(){
   }catch(_){}
   if(sel&&shut(iso(sel))){sel=null;pick();return} // chosen day just became unavailable
   if(!sel&&vy===minD.getFullYear()&&vm===minD.getMonth()){ // first load: jump to the first month with an open day
-    let d=new Date(minD);while(d<=maxD&&!avail(d))d.setDate(d.getDate()+1);
-    if(d<=maxD){vy=d.getFullYear();vm=d.getMonth()}else $('cno').hidden=false}
+    const d=firstOpen();if(d){vy=d.getFullYear();vm=d.getMonth()}else $('cno').hidden=false}
   cal();
 }
 const shut=k=>taken.has(k)&&!($('sq').checked&&sqz.has(k));
 const avail=dt=>!(dt<minD||dt>maxD||dt.getDay()===0||BLOCKED.includes(iso(dt))||shut(iso(dt)));
+const firstOpen=()=>{const d=new Date(minD);while(d<=maxD&&!avail(d))d.setDate(d.getDate()+1);return d<=maxD?d:null}; // earliest open day
 const BLOCKED=[]; // booked dates to grey out, like '2026-10-14'
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 let vy=minD.getFullYear(),vm=minD.getMonth(),sel=null;
 function cal(){
   $('cm').textContent=MN[vm]+' '+vy;
+  const sq=$('sq').checked,fs=sq&&firstOpen();$('csq').hidden=!sq;if(sq)$('csq').textContent=fs?'Earliest squeeze-in date: '+fs.toLocaleDateString('en-US',fmt):'No squeeze-in dates are open right now.';
   const first=new Date(vy,vm,1).getDay(),days=new Date(vy,vm+1,0).getDate();
   let h='';for(let i=0;i<first;i++)h+='<span></span>';
   for(let d=1;d<=days;d++){const dt=new Date(vy,vm,d),off=!avail(dt),on=sel&&+sel===+dt;
-    h+=`<button type="button" class="day${on?' sel':''}" data-d="${d}" ${off?'disabled':''} aria-pressed="${!!on}" aria-label="${dt.toLocaleDateString('en-US',fmt)}">${d}</button>`}
+    h+=`<button type="button" class="day${on?' sel':''}${fs&&+fs===+dt?' soon':''}" data-d="${d}" ${off?'disabled':''} aria-pressed="${!!on}" aria-label="${dt.toLocaleDateString('en-US',fmt)}">${d}</button>`}
   $('cd').innerHTML=h;
   $('cp').disabled=vy===minD.getFullYear()&&vm===minD.getMonth();
   $('cx').disabled=vy===maxD.getFullYear()&&vm===maxD.getMonth(); // bookings open up to a year out (create_booking_request rejects later dates)
@@ -921,7 +924,7 @@ $('cd').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b||b.d
 $('cp').onclick=()=>{vm--;if(vm<0){vm=11;vy--}cal()};
 $('cx').onclick=()=>{vm++;if(vm>11){vm=0;vy++}cal()};
 $('clr').onclick=()=>{sel=null;pick()};
-$('sq').addEventListener('change',()=>{if(sel&&shut(iso(sel))){sel=null;pick()}else cal()});
+$('sq').addEventListener('change',()=>{if(sel&&shut(iso(sel))){sel=null;pick()}const d=$('sq').checked&&!sel&&firstOpen();if(d){vy=d.getFullYear();vm=d.getMonth()}cal()}); // squeeze-in on: show the earliest day (not picked)
 cal();loadTaken();
 
 
