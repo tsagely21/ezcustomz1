@@ -35,5 +35,6 @@ EZ CUSTOMZ (ezcustomz.co): marketing + quote/booking site for a custom car inter
 - **Always test in a real browser before pushing** (playwright-cli, `--browser chrome`, local `python -m http.server`). Verify it renders/works, not just that the file saved.
 - When told to do something and push: do it, test it, push without asking again.
 - Look/style changes: get the owner's OK (screenshots / branch) before pushing live.
+- **Dot reports** (GitHub issues labeled `dot-report`, handled by a scheduled Claude task every 2 days): verify first. Small fixes (typos, wording, links, labels/alt, gallery label in `gallery_items`, small bug fixes with no look/price/booking/payment/schema change) are pre-approved: test, push to `main`, comment "Fixed and live" on the issue, close it. Anything bigger: `dot-fix/<n>` branch + PR, never merge. Dot reads issue comments to tell the owner.
 - Python 3.12 (`python`, or `%LOCALAPPDATA%\Programs\Python\Python312\python.exe` if PATH is stale); no ffmpeg. One-off scripts: `uv run --with <pkg> python ...` (e.g. `opencv-python-headless` to grab a video frame).
 - **Compress new images**: convert to `.webp` (quality ~80, `uv run --with pillow python`) when smaller, delete the original, compress oversized files, clean names (no spaces/parens). Video cards need a `thumb` image + `.mp4`.
