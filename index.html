@@ -722,7 +722,7 @@ const M={},CAT={};
 const OTH='Other / not listed';
 for(const[k,v]of Object.entries(D)){M[k]=[];CAT[k]={};if(v)v.split(',').forEach(m=>{const i=m.lastIndexOf(' ');M[k].push(m.slice(0,i));CAT[k][m.slice(0,i)]=m.slice(i+1)})}
 const opts=(a,first)=>`<option value="">${first}</option>`+a.map(v=>`<option>${v}</option>`).join('');
-$('yr').innerHTML=opts([...Array(31).keys()].map(i=>2026-i).concat('1995 or older'),'Select year');
+$('yr').innerHTML=opts([...Array(32).keys()].map(i=>2027-i).concat('1995 or older'),'Select year');
 $('mk').innerHTML=opts(Object.keys(M),'Select make');
 $('mk').onchange=()=>{const k=$('mk').value;$('md').innerHTML=opts(k?M[k].concat(OTH):[],k?'Select model':'Select make first');if(k==='Other')$('md').value=OTH;vo();rec()};
 $('md').onchange=()=>{vo();rec()};
