@@ -28,11 +28,11 @@ function ready(){
   if(!still)snow();
 }
 /* one fixed canvas for the whole page: light snowfall that pauses when the tab is hidden */
-function snow(){var c=document.createElement('canvas'),x=c.getContext('2d'),W,H,dpr=Math.min(devicePixelRatio||1,2),F=[];c.className='xsnow';c.setAttribute('aria-hidden','true');document.body.appendChild(c);
-  function rs(){W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}rs();addEventListener('resize',rs);
+function snow(){var c=document.createElement('canvas'),x=c.getContext('2d'),W,H,ph=innerWidth<700||matchMedia('(pointer:coarse)').matches,dpr=Math.min(devicePixelRatio||1,ph?1:1.5),F=[];c.className='xsnow';c.setAttribute('aria-hidden','true');document.body.appendChild(c);
+  function rs(){if(innerWidth===W&&innerHeight<=H)return;W=innerWidth;H=Math.max(innerHeight,H||0);c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}rs(); /* skip address-bar resizes on phones */addEventListener('resize',rs);
   for(var n=W<700?28:60,i=0;i<n;i++)F.push({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.4,s:.25+Math.random()*.7,p:Math.random()*6.3,o:.35+Math.random()*.55});
   var qs=document.getElementById('quote');if(qs&&window.IntersectionObserver)new IntersectionObserver(function(e){c.style.opacity=e[0].isIntersecting?.35:1},{threshold:.15}).observe(qs);
-  var t0=0;(function f(t){requestAnimationFrame(f);if(document.hidden)return;var dt=Math.min(40,t-t0||16)/16;t0=t;x.clearRect(0,0,W,H);x.fillStyle='#fff';
+  var t0=0;(function f(t){requestAnimationFrame(f);if(document.hidden||ph&&t-t0<32)return;var dt=Math.min(40,t-t0||16)/16;t0=t;x.clearRect(0,0,W,H);x.fillStyle='#fff';
     F.forEach(function(a){a.y+=a.s*dt;a.x+=Math.sin(t/1400+a.p)*.3*dt;if(a.y>H+4){a.y=-4;a.x=Math.random()*W}x.globalAlpha=a.o;x.beginPath();x.arc(a.x,a.y,a.r,0,6.3);x.fill()})})(0)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();
 return{off:off,end:end,live:true};

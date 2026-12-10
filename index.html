@@ -367,6 +367,7 @@ main::before{display:none}
 #quote h2{font:650 clamp(26px,3.4vw,34px)/1.1 var(--sysd);letter-spacing:-.02em;text-shadow:var(--ts)}#quote h2::after{display:none}
 #quote .lede{color:var(--mute);text-shadow:var(--ts);margin-bottom:16px}
 #quote form,#quote .done,#quote aside{background:transparent;border:1px solid var(--edge);border-radius:24px;box-shadow:inset 0 1px 0 var(--shine);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+@media(max-width:700px),(pointer:coarse){#quote form,#quote .done,#quote aside{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(14,9,28,.55)}} /* blur over the moving starfield is costly on phones */
 #quote form{padding:clamp(18px,3vw,28px)}#quote aside{padding:20px}
 #quote legend{font:620 18px var(--sys);letter-spacing:-.005em;margin-bottom:12px}#quote legend+.sub{margin-top:-8px;margin-bottom:12px}#quote fieldset{margin-bottom:26px}
 #quote label.f,#quote .check,#quote .pgh{font-weight:560;color:var(--mute)}.pvl{margin-left:8px;font-size:13px;font-weight:600;color:#c9a6ff}
@@ -662,7 +663,7 @@ addEventListener('DOMContentLoaded',()=>fetch(SUPABASE_URL+'/rest/v1/rpc/get_gal
           <label class="f">Your name<input id="nm" name="full_name" autocomplete="name" placeholder="First and last name" required></label>
           <label class="f">Phone number<input id="ph" name="phone" type="tel" autocomplete="tel" placeholder="(225) 555-0123" required></label>
           <label class="f wide">Email address <input id="em" required name="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
-          <label class="f wide">Anything else we should know? <textarea id="nt" required name="notes" rows="4" placeholder="Style ideas, timing, questions..."></textarea></label>
+          <label class="f wide">Anything else we should know? <textarea id="nt" name="notes" rows="4" placeholder="Style ideas, timing, questions..."></textarea></label>
         </div>
       </fieldset>
 
@@ -821,7 +822,6 @@ function need(){
   if(!$('nm').value.trim())miss.push('nm');
   if($('ph').value.replace(/\D/g,'').length<10)miss.push('ph');
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('em').value.trim()))miss.push('em');
-  if(!$('nt').value.trim())miss.push('nt');
   return miss;
 }
 const holder=i=>i==='pkg'?$('pg'):i==='pt'?document.querySelector('.types'):i==='pd'?document.querySelector('.cal'):$(i);
@@ -936,27 +936,29 @@ cal();loadTaken();
     v.addEventListener('seeked',()=>{v.classList.add('on');setTimeout(()=>{st=2;go()},650)},{once:true})});
   new IntersectionObserver(([e])=>{vis=e.isIntersecting;if(st!==1)go()}).observe(v)})();
 
-/* quote backdrop: fiber-optic stars (twinkle, drift with scroll, rare shooting star) + speaker rings that thump */
+/* quote backdrop: fiber-optic stars (twinkle, drift with scroll, rare shooting star) + speaker rings that thump.
+   Rings are pre-rendered once (not rebuilt every frame); phones draw at 30 fps and 1x resolution so scrolling stays smooth. */
 (()=>{const c=$('qsky'),x=c.getContext('2d'),m=c.closest('main'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches,
   COL=['#ffffff','#f3ecff','#e2d2ff','#b48cff','#a8dcff'];
-  let W=0,H,S=[],sh=null,nx=4e3,run=false;
-  function size(){const d=Math.min(devicePixelRatio||1,1.5),w=c.clientWidth;H=c.clientHeight;c.width=w*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
-    if(w!==W){W=w;S=Array.from({length:Math.min(650,Math.round(W*H/2300))},()=>{const z=Math.random();
-      return{x:Math.random()*W,y:Math.random()*H,z,r:.35+z*z*1.4,c:COL[Math.random()*COL.length|0],p:Math.random()*6.28,s:.3+Math.random()*1.4,g:z>.94}})}
-    if(!run)draw(performance.now())}
-  function ring(cx,cy,r,a){const g=x.createRadialGradient(cx,cy,r*.2,cx,cy,r*1.25);g.addColorStop(0,'rgba(164,106,240,0)');g.addColorStop(.8,'rgba(164,106,240,.5)');g.addColorStop(1,'rgba(164,106,240,0)');
-    x.globalAlpha=a*.35;x.fillStyle=g;x.beginPath();x.arc(cx,cy,r*1.25,0,6.283);x.fill();x.strokeStyle='#a46af0';
-    x.globalAlpha=a*.22;x.lineWidth=14;x.beginPath();x.arc(cx,cy,r,0,6.283);x.stroke();
-    x.globalAlpha=a*.5;x.lineWidth=5;x.stroke();
-    x.strokeStyle='#e6d4ff';x.globalAlpha=a;x.lineWidth=1.5;x.stroke()}
-  function draw(t){x.clearRect(0,0,W,H);const sy=scrollY;
-    if(W>900){const b=rm?0:Math.exp(-(t%857)/857*5),k=1+b*.02,a=.15+b*.22;
-      ring(W*.035,H*.8,H*.17*k,a);ring(W*.035,H*.8,H*.1*k,a*.7);ring(W*.975,H*.28,H*.2*k,a);ring(W*.975,H*.28,H*.12*k,a*.7)}
-    for(const s of S){const y=((s.y-sy*s.z*.12)%H+H)%H,w=.5+.5*Math.sin(s.p+t*.001*s.s),A=.18+.82*w*w*w*(.4+.6*s.z);
-      x.fillStyle=x.strokeStyle=s.c;
-      if(s.z>.6){x.globalAlpha=A*.13;x.beginPath();x.arc(s.x,y,s.r*3.4,0,6.283);x.fill()}
+  let W=0,H=0,S=[],sh=null,nx=4e3,run=false,lt=0,RG=[],slow=false;
+  function size(){const w=c.clientWidth,h=c.clientHeight;if(w===W&&h===H)return; // phones fire resize when the address bar moves: skip if nothing changed
+    slow=w<900||matchMedia('(pointer:coarse)').matches;const d=Math.min(devicePixelRatio||1,slow?1:1.5);c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);
+    if(w!==W)S=Array.from({length:Math.min(650,Math.round(w*h/2300))},()=>{const z=Math.random();
+      return{x:Math.random()*w,y:Math.random()*h,z,r:.35+z*z*1.4,c:Math.random()*COL.length|0,p:Math.random()*6.28,s:.3+Math.random()*1.4,g:z>.94}});
+    W=w;H=h;RG=w>900?[.17,.1,.2,.12].map(f=>ring(H*f)):[];if(!run)draw(performance.now())}
+  function ring(r){const R=Math.ceil(r*1.25+8),q=document.createElement('canvas');q.width=q.height=R*2;const y=q.getContext('2d'),g=y.createRadialGradient(R,R,r*.2,R,R,r*1.25);
+    g.addColorStop(0,'rgba(164,106,240,0)');g.addColorStop(.8,'rgba(164,106,240,.5)');g.addColorStop(1,'rgba(164,106,240,0)');
+    y.globalAlpha=.35;y.fillStyle=g;y.beginPath();y.arc(R,R,r*1.25,0,6.283);y.fill();y.strokeStyle='#a46af0';
+    y.globalAlpha=.22;y.lineWidth=14;y.beginPath();y.arc(R,R,r,0,6.283);y.stroke();y.globalAlpha=.5;y.lineWidth=5;y.stroke();
+    y.strokeStyle='#e6d4ff';y.globalAlpha=1;y.lineWidth=1.5;y.stroke();return q}
+  const put=(q,cx,cy,k,a)=>{const s=q.width*k;x.globalAlpha=a;x.drawImage(q,cx-s/2,cy-s/2,s,s)};
+  function draw(t){if(run&&slow&&t-lt<32){requestAnimationFrame(draw);return}lt=t;x.clearRect(0,0,W,H);const sy=scrollY;
+    if(RG.length){const b=rm?0:Math.exp(-(t%857)/857*5),k=1+b*.02,a=.15+b*.22;
+      put(RG[0],W*.035,H*.8,k,a);put(RG[1],W*.035,H*.8,k,a*.7);put(RG[2],W*.975,H*.28,k,a);put(RG[3],W*.975,H*.28,k,a*.7)}
+    for(const s of S){const y=((s.y-sy*s.z*.12)%H+H)%H,w=.5+.5*Math.sin(s.p+t*.001*s.s),A=.18+.82*w*w*w*(.4+.6*s.z),gl=s.z>.6;
+      x.fillStyle=COL[s.c];if(gl){x.globalAlpha=A*.13;x.beginPath();x.arc(s.x,y,s.r*3.4,0,6.283);x.fill()}
       x.globalAlpha=A;x.beginPath();x.arc(s.x,y,s.r,0,6.283);x.fill();
-      if(s.g&&w>.6){const l=s.r*7*w;x.globalAlpha=A*.55;x.lineWidth=.7;x.beginPath();x.moveTo(s.x-l,y);x.lineTo(s.x+l,y);x.moveTo(s.x,y-l);x.lineTo(s.x,y+l);x.stroke()}}
+      if(s.g&&w>.6){const l=s.r*7*w;x.globalAlpha=A*.55;x.strokeStyle=COL[s.c];x.lineWidth=.7;x.beginPath();x.moveTo(s.x-l,y);x.lineTo(s.x+l,y);x.moveTo(s.x,y-l);x.lineTo(s.x,y+l);x.stroke()}}
     if(!rm){if(!sh&&t>nx){const d=Math.random()<.5?-1:1;sh={x:W*(.2+Math.random()*.6),y:H*(.05+Math.random()*.3),vx:d*(.55+Math.random()*.3),vy:.22+Math.random()*.12,t0:t}}
       if(sh){const e=(t-sh.t0)/1100;if(e>1){sh=null;nx=t+6e3+Math.random()*7e3}else{
         const hx=sh.x+sh.vx*(t-sh.t0),hy=sh.y+sh.vy*(t-sh.t0),tl=150,n=Math.hypot(sh.vx,sh.vy),g=x.createLinearGradient(hx,hy,hx-sh.vx/n*tl,hy-sh.vy/n*tl);
