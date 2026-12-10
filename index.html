@@ -369,7 +369,7 @@ main::before{display:none}
 #quote form,#quote .done,#quote aside{background:transparent;border:1px solid var(--edge);border-radius:24px;box-shadow:inset 0 1px 0 var(--shine);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #quote form{padding:clamp(18px,3vw,28px)}#quote aside{padding:20px}
 #quote legend{font:620 18px var(--sys);letter-spacing:-.005em;margin-bottom:12px}#quote legend+.sub{margin-top:-8px;margin-bottom:12px}#quote fieldset{margin-bottom:26px}
-#quote label.f,#quote .check,#quote .pgh{font-weight:560;color:var(--mute)}
+#quote label.f,#quote .check,#quote .pgh{font-weight:560;color:var(--mute)}.pvl{margin-left:8px;font-size:13px;font-weight:600;color:#c9a6ff}
 #quote input,#quote select,#quote textarea,#quote input:focus,#quote select:focus,#quote textarea:focus{background:var(--fill);border:1px solid var(--line);border-radius:12px;color:var(--ink);color-scheme:dark;font-family:var(--sys)}#quote input:focus,#quote select:focus,#quote textarea:focus{border-color:var(--vio);box-shadow:0 0 0 3px var(--pick)}
 #quote option{background:#1a142c;color:var(--ink)}
 #quote .check input,#quote .check input:focus{-webkit-appearance:none;appearance:none;flex:none;width:24px;height:24px;min-height:0;padding:0;margin:0;border-radius:7px;background:var(--fill) center/16px no-repeat;cursor:pointer}#quote .check input:checked{background-color:#b026d8;border-color:#d65cff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E");box-shadow:0 0 12px rgba(214,92,255,.5)}
@@ -578,7 +578,7 @@ addEventListener('DOMContentLoaded',()=>fetch(SUPABASE_URL+'/rest/v1/rpc/get_gal
 
         <div class="group" id="sl" hidden>
           <h3>Starlight setup</h3>
-          <b class="pgh">Star count</b>
+          <b class="pgh">Star count <a class="pvl" href="stars.html">Preview</a></b>
           <p class="xnote" id="xnote" hidden>Christmas sale: $150 off every package. Old price crossed out.</p>
           <div class="pg" id="pg" tabindex="-1" role="group" aria-label="Pick a star count"></div>
           <div class="row">
@@ -711,7 +711,7 @@ addEventListener('DOMContentLoaded',()=>fetch(SUPABASE_URL+'/rest/v1/rpc/get_gal
   <h2>Let's make your interior unforgettable.</h2>
   <a href="https://www.instagram.com/ezcustomz4" target="_blank" rel="noopener noreferrer">Follow the builds @ezcustomz4</a>
 </section>
-<footer><span>&copy; 2026 EZ CUSTOMZ, Baton Rouge, Louisiana</span><span>Custom installs, built around you.</span><a href="/terms.html">Deposit &amp; Payment Terms</a><a href="/refund.html">Refund &amp; Return Policy</a><a href="https://www.tiktok.com/@two_ot_hunna" target="_blank" rel="noopener noreferrer">TikTok @two_ot_hunna</a><span>Hero car: <a href="https://sketchfab.com/3d-models/nissan-350z-rocket-bunny-c881a7e4285c42c2b359abf525fa7c95" target="_blank" rel="noopener noreferrer">"Nissan 350z Rocket Bunny"</a> by <a href="https://sketchfab.com/BlackSnow02" target="_blank" rel="noopener noreferrer">Black Snow</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> (modified)</span></footer>
+<footer><span>&copy; 2026 EZ CUSTOMZ, Baton Rouge, Louisiana</span><span>Custom installs, built around you.</span><a href="/stars.html">Star Preview</a><a href="/terms.html">Deposit &amp; Payment Terms</a><a href="/refund.html">Refund &amp; Return Policy</a><a href="https://www.tiktok.com/@two_ot_hunna" target="_blank" rel="noopener noreferrer">TikTok @two_ot_hunna</a><span>Hero car: <a href="https://sketchfab.com/3d-models/nissan-350z-rocket-bunny-c881a7e4285c42c2b359abf525fa7c95" target="_blank" rel="noopener noreferrer">"Nissan 350z Rocket Bunny"</a> by <a href="https://sketchfab.com/BlackSnow02" target="_blank" rel="noopener noreferrer">Black Snow</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> (modified)</span></footer>
 
 <script>
 const FORMSPREE='https://formsubmit.co/ajax/hunteraucoin12@gmail.com';
@@ -965,6 +965,12 @@ cal();loadTaken();
     x.globalAlpha=1;if(run)requestAnimationFrame(draw)}
   addEventListener('resize',size);size();
   if(!rm)new IntersectionObserver(([e])=>{const was=run;run=e.isIntersecting;if(run&&!was)requestAnimationFrame(draw)}).observe(m)})();
+/* prefill from the star preview page (stars.html "Build my quote"): /?stars=850&tt=1&ss=1#quote */
+(()=>{const q=new URLSearchParams(location.search),n=q.get('stars'),cb=document.querySelector('input[name=project_type][value="Starlight headliner"]');if(!n||!cb)return;
+  const fire=e=>e.dispatchEvent(new Event('change',{bubbles:true}));cb.checked=true;fire(cb);
+  if(q.get('tt')){$('tt').value='Two tone';fire($('tt'))}
+  if(q.get('ss')){$('up').value='Shooting stars';fire($('up'))}
+  const o=[...$('pkg').options].find(o=>o.dataset.n===n);if(o){$('pkg').value=o.value;fire($('pkg'))}})();
 </script>
 </body>
 </html>
