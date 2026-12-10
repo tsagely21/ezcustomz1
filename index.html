@@ -761,6 +761,8 @@ function chips(){
     const now=usd$(+o.dataset.p),reg=o.dataset.reg?usd$(+o.dataset.reg):'';
     return `<button type="button" data-v="${o.value.replace(/"/g,'&quot;')}" aria-pressed="${o.value===$('pkg').value}">${/recommended/.test(o.textContent)?'<span class="tag">Recommended</span>':''}<span>${o.dataset.n} stars</span>${reg?`<span class="old" aria-label="was ${reg}">${reg}</span>`:''}<span class="now">${now}</span></button>`}).join('');
 }
+/* Preview opens stars.html at the picked count (#9) */
+document.querySelector('.pvl').onclick=e=>{const n=$('pkg').selectedOptions[0]?.dataset.n;e.currentTarget.href='stars.html'+(n?'?n='+n:'')};
 $('pg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('pkg').value=b.dataset.v;$('pkg').dispatchEvent(new Event('change',{bubbles:true}))};
 function rec(){
   const n=R[(CAT[$('mk').value]||{})[$('md').value]];
