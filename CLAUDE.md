@@ -16,7 +16,7 @@ EZ CUSTOMZ (ezcustomz.co): marketing + quote/booking site for a custom car inter
 | Admin panel (overview, jobs, calendar, materials, profit, payments, gallery, reviews, terms; glass look, SVG charts) | `admin.html` | [docs/admin.md](docs/admin.md) |
 | Supabase DB, Stripe deposits, Telegram bot, emails | `supabase/*.sql`, `supabase/functions/*` | [docs/backend.md](docs/backend.md) |
 | Reviews page | `reviews.html` (`get_reviews`, `submit_review`; reviews start `pending`) | backend.md |
-| Gallery page | `gallery.html` (`get_gallery`, all non-hidden; local `GALLERY` = offline fallback; `place` = `home`/`gallery`/`hidden`) | admin.md |
+| Gallery page | `gallery.html` (`get_gallery`, all non-hidden; local `GALLERY` = offline fallback; `place` = `home`/`gallery`/`hidden`; backdrop = animated ambient LED strips `.amb`, pure CSS) | admin.md |
 | Deposit / terms pages | `pay.html` (`?t=<token>`), `terms.html` | backend.md > Deposits |
 | Star preview | `stars.html` (canvas headliner; star count, vehicle, color/two tone, shooting stars, twinkle; state in URL). Package prices copied from `#pkg`, recommended counts from `R`: change together. "Build my quote" opens `/?stars=N&tt=1&ss=1#quote`, prefilled by the last block in `index.html` | |
 | Refund & return policy | `refund.html` (static, no DB; deposits/completed work final, faulty supplied parts replaced). URL is set in Stripe's checkout store policies; linked in every footer | |
@@ -26,6 +26,8 @@ EZ CUSTOMZ (ezcustomz.co): marketing + quote/booking site for a custom car inter
 ## Conventions / gotchas
 
 - Dense, minified-style vanilla JS (`$ = getElementById`, terse names). Match it; no frameworks, no dependencies.
+- Dark pages use a black header (`#000`) that the hero fades into; keep section joins the same color on both sides (no glow starting at an edge).
+- Background animations: keep them cheap (small composited elements, capped fps, skip on reduced motion). Full-screen animated canvas/SVG under the blurred glass cards caused visible lag.
 - Dates are `YYYY-MM-DD` strings via `iso()` / `isoD()`; display parsing uses `T12:00:00` to avoid timezone shifts.
 - Supabase URL + anon key are duplicated in index, admin, reviews, gallery, pay, terms; change all together. Never commit `service_role`.
 - Business phone/email are hard-coded in `index.html` (`linkUp()`, error strings, footer); grep before changing.
