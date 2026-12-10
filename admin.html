@@ -93,8 +93,8 @@ main{min-width:0}.rail{position:sticky;top:18px;align-self:start;border-radius:2
 .subs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:2px 16px}.subs:empty{display:none}.subs button{white-space:nowrap;font-size:14px;padding:7px 14px;color:var(--mute);display:flex;gap:7px;align-items:center}.subs button[aria-current=page]{background:var(--pick);color:var(--ink);border-color:transparent}.subs .cnt{line-height:17px;min-width:18px;font-size:11px}
 .dock{display:flex;position:fixed;z-index:8;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border-radius:28px}.dock button{flex:1;min-width:0;display:grid;justify-items:center;gap:1px;padding:7px 2px 5px;border-radius:22px;font-size:11px;font-weight:570;color:var(--mute);border:0;background:none}.dock svg{width:21px;height:21px}.dock button[aria-current=true]{background:var(--pick);color:var(--ink)}
 .s8,.s7,.s6,.s5,.s4{grid-column:span 12}.card{padding:15px 16px}.hr{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.hr .track{grid-column:1/-1;grid-row:2}.od{aspect-ratio:1;border-radius:10px}}
-/* fiber strands: light pulses run up some strands and flash their tips (overlay on the --sky SVG) */
-#fx{position:fixed;left:-12px;top:-12px;width:calc(100% + 24px);height:calc(100% + 24px);z-index:-1;pointer-events:none}#fx .pl{fill:none;stroke-linecap:round;stroke-dasharray:7 200;stroke-dashoffset:7;opacity:0;animation:fxp var(--t) linear var(--d) infinite}#fx .pl.w{stroke-width:7;stroke-opacity:.3}#fx .pl.c{stroke-width:2.2}#fx .tp{opacity:.12;animation:fxf var(--t) ease-out var(--d) infinite}#fx .tw{opacity:.15;animation:fxt var(--t) ease-in-out var(--d) infinite alternate}@keyframes fxp{0%{stroke-dashoffset:7;opacity:1}45%{stroke-dashoffset:-100;opacity:1}46%,100%{stroke-dashoffset:-100;opacity:0}}@keyframes fxf{0%,40%{opacity:.12}46%{opacity:1}70%,100%{opacity:.12}}@keyframes fxt{to{opacity:.85}}:root[data-theme=light] #fx{display:none}@media(prefers-reduced-motion:reduce){#fx{display:none}}
+/* fiber strands: light pulses glide up some strands and flash their tips. Small moving elements only (a full-screen animated SVG cost ~15x more GPU time) */
+#fx{position:fixed;left:0;top:0;width:1600px;height:1000px;transform-origin:0 0;z-index:-1;pointer-events:none;contain:strict}#fx i{position:absolute;left:0;top:0;display:block}#fx .pz{width:80px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--c) 70%,#fff);box-shadow:0 0 9px 1px var(--c);offset-rotate:auto;offset-anchor:100% 50%;opacity:0;will-change:offset-distance,opacity;animation:fxp var(--t) linear var(--d) infinite}#fx .tp,#fx .tw{width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle,#fff 0 14%,var(--c) 26%,transparent 70%);will-change:opacity}#fx .tp{opacity:.12;animation:fxf var(--t) ease-out var(--d) infinite}#fx .tw{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;opacity:.15;animation:fxt var(--t) ease-in-out var(--d) infinite alternate}@keyframes fxp{0%{offset-distance:0%;opacity:1}45%{offset-distance:100%;opacity:1}46%,100%{offset-distance:100%;opacity:0}}@keyframes fxf{0%,40%{opacity:.12}46%{opacity:1}70%,100%{opacity:.12}}@keyframes fxt{to{opacity:.85}}:root[data-theme=light] #fx{display:none}@media(prefers-reduced-motion:reduce){#fx{display:none}}
 </style>
 </head>
 <body>
@@ -680,15 +680,19 @@ $('gl').onclick=e=>{const b=e.target.closest('button[data-g]');if(!b)return;cons
     gDo(b,async a=>{const p=await rpc('admin_delete_gallery_item',a);if(p&&p.length)await api('/storage/v1/object/gallery',{method:'DELETE',body:JSON.stringify({prefixes:p})})},{p_id:id})}};
 if(token){show(true);go()}
 
-/* fiber strands animation: rebuilt from the --sky SVG so the overlay lines up with it exactly */
+/* fiber strands animation: paths and tips read from the --sky SVG; #fx is a 1600x1000 box scaled like background-size:cover so it lines up */
 (()=>{try{const m=[...document.querySelectorAll('style')].map(e=>e.textContent).join('').match(/data:image\/svg\+xml,(%3Csvg[^"]*?width%3D'1600'[^"]*)"/);if(!m)return;
-  const src=new DOMParser().parseFromString(decodeURIComponent(m[1]),'image/svg+xml'),N='http://www.w3.org/2000/svg',el=(t,a)=>{const e=document.createElementNS(N,t);for(const k in a)e.setAttribute(k,a[k]);return e};
-  const fx=el('svg',{id:'fx',viewBox:'0 0 1600 1000',preserveAspectRatio:'xMidYMid slice','aria-hidden':'true'}),cols=['#c9a6ff','#ef9bff','#8ff0ff','#b28cff'];
-  const ps=[...src.querySelectorAll('path')],tips=[...src.querySelectorAll('circle[filter]')];let r=7;const R=()=>(r=r*16807%2147483647)/2147483647;
-  ps.forEach((p,i)=>{const d=p.getAttribute('d'),t=tips[i],c=cols[i%4],tm=(5+R()*4).toFixed(1)+'s',dl=(-R()*9).toFixed(1)+'s',live=i%3===1;
-    if(live)['w','c'].forEach(k=>fx.append(el('path',{d,pathLength:100,class:'pl '+k,stroke:c,style:`--t:${tm};--d:${dl}`})));
-    if(t)fx.append(el('circle',{cx:t.getAttribute('cx'),cy:t.getAttribute('cy'),r:live?5:3.5,fill:c,class:live?'tp':'tw',style:live?`--t:${tm};--d:${dl}`:`--t:${(2+R()*3).toFixed(1)}s;--d:${(-R()*4).toFixed(1)}s`}))});
-  document.body.append(fx)}catch(_){}})();
+  const src=new DOMParser().parseFromString(decodeURIComponent(m[1]),'image/svg+xml'),fx=document.createElement('div'),cols=['#c9a6ff','#ef9bff','#8ff0ff','#b28cff'];
+  fx.id='fx';fx.setAttribute('aria-hidden','true');const tips=[...src.querySelectorAll('circle[filter]')];let r=7,h='';const R=()=>(r=r*16807%2147483647)/2147483647;
+  [...src.querySelectorAll('path')].forEach((p,i)=>{const t=tips[i],c=cols[i%4],tm=(5+R()*4).toFixed(1)+'s',dl=(-R()*9).toFixed(1)+'s',live=i%3===1;
+    if(live)h+=`<i class="pz" style="offset-path:path('${p.getAttribute('d')}');--c:${c};--t:${tm};--d:${dl}"></i>`;
+    if(t)h+=`<i class="${live?'tp':'tw'}" style="left:${t.getAttribute('cx')}px;top:${t.getAttribute('cy')}px;--c:${c};--t:${live?tm:(2+R()*3).toFixed(1)+'s'};--d:${live?dl:(-R()*4).toFixed(1)+'s'}"></i>`});
+  fx.innerHTML=h;document.body.append(fx);
+  const fit=()=>{const w=innerWidth+24,hh=innerHeight+24,k=Math.max(w/1600,hh/1000);fx.style.transform=`translate(${(w-1600*k)/2-12}px,${(hh-1000*k)/2-12}px) scale(${k})`};
+  fit();addEventListener('resize',fit);
+  /* step the animations at 25 fps instead of the screen rate (144 Hz screens re-blur every glass card each frame) */
+  const A=fx.getAnimations({subtree:true});if(!A.length)return;A.forEach(a=>a.pause());const t0=performance.now();
+  setInterval(()=>{if(document.hidden||!fx.getClientRects().length)return;const t=performance.now()-t0;A.forEach(a=>{a.currentTime=t})},40)}catch(_){}})();
 </script>
 </body>
 </html>
