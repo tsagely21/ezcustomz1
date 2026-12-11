@@ -510,6 +510,7 @@ function galShow(GALLERY){
   const pre=i=>{const p=new Image();p.src=pic(GALLERY[(i+n)%n])};
   function show(i){
     idx=(i+n)%n;const g=GALLERY[idx],t=++tok;
+    lb.setAttribute('aria-label','Starlight '+(g.video?'video':'photo')+' preview');
     img.classList.add('sw');
     const p=new Image();
     const done=()=>{if(t!==tok)return;stop();vid.hidden=!g.video;img.hidden=!!g.video;if(g.video){vid.src=g.video;vid.play().catch(()=>{})}else img.src=g.img;img.alt=g.alt||g.label+(g.note?' '+g.note:'')+' starlight headliner';lab.textContent=g.label;cnt.textContent=(g.note?g.note+' \u00b7 ':'')+(idx+1)+' / '+n;img.classList.remove('sw');pre(idx+1);pre(idx-1)};
