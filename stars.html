@@ -83,7 +83,7 @@ footer{background:#0a0615;color:#8f84a8;font-size:13px;padding:18px clamp(16px,6
 <footer><span>&copy; 2026 EZ CUSTOMZ, Baton Rouge, Louisiana</span><a href="/terms.html">Deposit &amp; Payment Terms</a><a href="/refund.html">Refund &amp; Return Policy</a><a href="/">Back to ezcustomz.co</a></footer>
 <script>
 const $=id=>document.getElementById(id),usd=n=>'$'+n.toLocaleString(),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-/* packages + prices: keep in sync with #pkg in index.html (two tone = $1 per star) */
+/* packages + prices: keep in sync with #pkg in index.html (two tone = $1 per star + $100) */
 const PK=[[450,500],[550,575],[650,650],[750,725],[850,800],[1000,900],[1100,975],[1200,1050],[1300,1125],[1400,1200],[1500,1275],[1600,1350],[1700,1425],[1800,1500],[1900,1575],[2000,1650]],SS=200;
 /* vehicles: name, headliner width + length (inches), recommended stars (R in index.html), grab handle rows + dome lights (fraction of length) */
 const V={c:['Coupe',48,56,450,[.34],[.64]],s:['Sedan',54,60,650,[.26,.68],[.58]],x:['SUV',56,74,850,[.21,.56],[.52]],t:['Truck',58,64,1000,[.26,.68],[.6]],u:['Full-size SUV / van',62,90,1200,[.17,.47,.77],[.44,.79]]};
@@ -91,7 +91,7 @@ const C={white:['White','#eef3ff'],warm:['Warm white','#ffd08a'],ice:['Ice blue'
 const o=(v,t)=>`<option value="${v}">${t}</option>`;
 $('veh').innerHTML=Object.entries(V).map(([k,v])=>o(k,v[0])).join('');
 $('c1').innerHTML=Object.entries(C).map(([k,v])=>o(k,v[0])).join('');
-$('c2').innerHTML=o('','No')+Object.entries(C).filter(e=>e[0]!=='rgb').map(([k,v])=>o(k,v[0]+': $1 per star')).join('');
+$('c2').innerHTML=o('','No')+Object.entries(C).filter(e=>e[0]!=='rgb').map(([k,v])=>o(k,v[0]+': $1 per star + $100')).join('');
 
 /* state from the URL so a setup can be shared: ?v=s&n=650&c=white&t=purple&ss=1&tw=0 */
 const q=new URLSearchParams(location.search),S={v:V[q.get('v')]?q.get('v'):'s',n:0,c:C[q.get('c')]?q.get('c'):'white',t:C[q.get('t')]&&q.get('t')!=='rgb'?q.get('t'):'',ss:q.get('ss')==='1',tw:q.has('tw')?q.get('tw')==='1':!still};
@@ -99,10 +99,10 @@ S.n=PK.some(p=>p[0]===+q.get('n'))?+q.get('n'):V[S.v][3];let picked=q.has('n');
 if(S.c==='rgb')S.t='';
 
 function opts(){const r=V[S.v][3],tt=!!S.t;
-  $('n').innerHTML=PK.map(([n,p])=>o(n,n+' stars: '+usd(tt?n:p))).join('');$('n').value=S.n;$('rec').textContent='Recommended: '+r;$('rec').classList.toggle('on',S.n===r)}
+  $('n').innerHTML=PK.map(([n,p])=>o(n,n+' stars: '+usd(tt?n+100:p))).join('');$('n').value=S.n;$('rec').textContent='Recommended: '+r;$('rec').classList.toggle('on',S.n===r)}
 function ui(){opts();$('veh').value=S.v;$('c1').value=S.c;$('c2').value=S.t;$('c2').disabled=S.c==='rgb';$('ss').checked=S.ss;$('tw').checked=S.tw;
   const i=PK.findIndex(p=>p[0]===S.n);$('dn').disabled=i<1;$('upn').disabled=i>=PK.length-1;
-  const pk=PK[i],tot=(S.t?pk[0]:pk[1])+(S.ss?SS:0);$('tot').textContent=usd(tot);
+  const pk=PK[i],tot=(S.t?pk[0]+100:pk[1])+(S.ss?SS:0);$('tot').textContent=usd(tot);
   $('go').href='/?stars='+S.n+(S.t?'&tt=1':'')+(S.ss?'&ss=1':'')+'#quote';
   const p=new URLSearchParams({v:S.v,n:S.n,c:S.c});if(S.t)p.set('t',S.t);if(S.ss)p.set('ss',1);if(!S.tw)p.set('tw',0);
   try{history.replaceState(null,'','?'+p)}catch(e){}
