@@ -458,7 +458,7 @@ $('tl').onclick=e=>{const b=e.target.closest('[data-pub]');if(!b)return;
   if(!confirm('Publish version '+b.dataset.pub+'? From now on customers must accept exactly this text before paying. It can\'t be edited after publishing.'))return;
   tdo(b,[tsave(b.closest('form')),['admin_publish_terms',{p_version:b.dataset.pub}]])};
 
-/* to do: today's and tomorrow's jobs (confirmed + held for a deposit), then a month calendar with each job on its day */
+/* to do: today's and tomorrow's jobs (confirmed + held for a deposit) with everything they booked (quoteRows), then a month calendar with each job on its day */
 let tdR=[],tdOff={},tdM={},tdy=null,tdm=0,tdSel='';
 const tm=t=>t?new Date('2000-01-01T'+t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'',fN=n=>String(n||'').trim().split(/\s+/)[0];
 async function loadTodo(){
@@ -471,6 +471,7 @@ async function loadTodo(){
 function tJob(b){const [tc,tt]=tagOf(b),v=veh(b),p=tdM[b.id]||[],rem=b.estimate_cents-(b.deposit_paid_cents||0)+(b.refunded_cents||0);
   return `<div class="tj"><div class="top"><div><span class="tn">${esc(b.name)}</span><br><span class="sm">${esc([v,b.service].filter(Boolean).join(', '))}</span></div><span class="tag ${tc}">${esc(tt)}</span></div>
   <dl>${b.dropoff_time?`<dt>Drop-off</dt><dd>${esc(tm(b.dropoff_time))}</dd>`:''}${b.phone?`<dt>Phone</dt><dd><a href="tel:${esc(b.phone)}" style="color:inherit">${esc(b.phone)}</a></dd>`:''}
+  ${/^Two tone: /m.test(b.selections||'')?'<dt>Two tone</dt><dd><b>Yes</b> ($1 per star + $100)</dd>':''}${quoteRows(b.selections,b.estimate_cents!=null)}
   ${b.estimate_cents!=null?`<dt>Total</dt><dd>${usd(b.estimate_cents)}</dd><dt>${b.status==='approved'?'Balance due':'Deposit'}</dt><dd>${b.status!=='approved'?usd(b.deposit_cents)+' requested, held until '+esc(fmtT(b.hold_until)):b.balance_paid_at?'Paid in full':usd(rem)}</dd>`:''}
   ${p.length?`<dt>Parts</dt><dd>${p.map(x=>esc(x.item+(x.qty>1?' x'+x.qty:''))+(x.ordered_at?' <span class="sm">(ordered)</span>':' <b class="warn">(not ordered)</b>')).join('<br>')}</dd>`:''}</dl></div>`}
 function drawTodo(){const now=new Date(),today=isoD(now),tmr=isoD(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)),on=k=>tdR.filter(b=>b.slot_date===k),
