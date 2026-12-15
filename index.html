@@ -610,7 +610,7 @@ addEventListener('DOMContentLoaded',()=>fetch(SUPABASE_URL+'/rest/v1/rpc/get_gal
               <option value="Shooting stars + suede sunvisors" data-p="400">Shooting stars + suede sunvisors: +$400</option>
               <option value="Suede wrap + suede sunvisors" data-p="500">Suede wrap + suede sunvisors: +$500</option>
               <option value="Shooting stars + suede wrap + suede sunvisors" data-p="700">Shooting stars + suede wrap + suede sunvisors: +$700</option></select></label>
-            <label class="f">Two tone<select id="tt" name="two_tone"><option value="">No</option><option value="Two tone">Yes: $1 per star + $100</option></select></label>
+            <label class="f">Two tone<select id="tt" name="two_tone"><option value="">No</option><option value="Two tone">Yes: $1 per star + $100 (750+ stars)</option></select></label>
             <label class="f">Sunroof<select id="sr" name="sunroof"><option value="" data-p="0">No sunroof</option><option value="Standard sunroof" data-p="100">Standard sunroof: +$100</option><option value="Standard sunroof with LED strips" data-p="200">Standard sunroof with LED strips: +$200</option><option value="Panoramic sunroof" data-p="150">Panoramic sunroof: +$150</option><option value="Panoramic sunroof with LED strips" data-p="325">Panoramic sunroof with LED strips: +$325</option></select></label>
           </div>
           <label class="check"><input type="checkbox" id="logo" name="custom_logo" value="Yes" data-p="100"> Custom logo: +$100</label>
@@ -746,19 +746,20 @@ function achips(){
   $('apg').innerHTML=AK.map((k,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===ak}"><span>${k[0]}</span>${AOFF?`<span class="old" aria-label="was ${usd$(k[t])}">${usd$(k[t])}</span>`:''}<span class="now">${usd$(k[t]-AOFF)}</span></button>`).join('');
 }
 $('apg').onclick=e=>{const b=e.target.closest('button');if(!b)return;ak=+b.dataset.i;sync();refresh()};
-/* two tone: $1 per star + $100 instead of the package price (data-b) */
+/* two tone: $1 per star + $100 instead of the package price (data-b); only 750 stars and up (TTMIN) */
+const TTMIN=750;
 function price(){const tt=!!$('tt').value,i=$('pkg').selectedIndex;
   [...$('pkg').options].forEach(o=>{if(!o.dataset.n)return;o.dataset.b=o.dataset.b||o.dataset.p;
-    const n=o.dataset.n,reg=tt?+n+100:+o.dataset.b,now=reg-SALE_OFF,nm=n+' stars'+(tt?' two tone':'');o.dataset.p=now;
+    const n=o.dataset.n,reg=tt?+n+100:+o.dataset.b,now=reg-SALE_OFF,nm=n+' stars'+(tt?' two tone':'');o.dataset.p=now;o.disabled=o.hidden=tt&&+n<TTMIN;
     if(SALE_OFF){o.dataset.reg=reg;o.value=nm+' ('+usd$(now)+' Christmas sale, reg. '+usd$(reg)+')'}else o.value=nm+' ('+usd$(now)+')';
     o.textContent=nm+': '+usd$(now);o.dataset.c=o.textContent;o.dataset.l=o.textContent});
-  $('pkg').selectedIndex=i}
+  $('pkg').selectedIndex=i;if($('pkg').selectedOptions[0]?.disabled)$('pkg').value=[...$('pkg').options].find(o=>+o.dataset.n===TTMIN).value}
 price();
 $('tt').addEventListener('change',()=>{price();rec()});
 if(SALE_OFF){$('xnote').hidden=false;if(X.tg)$('xnote').textContent='Thanksgiving Day: $'+SALE_OFF+' off every package today only. Old price crossed out.'}
 function chips(){
   const g=$('pg');if(!g)return;
-  g.innerHTML=[...$('pkg').options].filter(o=>o.dataset.n).map(o=>{
+  g.innerHTML=[...$('pkg').options].filter(o=>o.dataset.n&&!o.disabled).map(o=>{
     const now=usd$(+o.dataset.p),reg=o.dataset.reg?usd$(+o.dataset.reg):'';
     return `<button type="button" data-v="${o.value.replace(/"/g,'&quot;')}" aria-pressed="${o.value===$('pkg').value}">${/recommended/.test(o.textContent)?'<span class="tag">Recommended</span>':''}<span>${o.dataset.n} stars</span>${reg?`<span class="old" aria-label="was ${reg}">${reg}</span>`:''}<span class="now">${now}</span></button>`}).join('');
 }
@@ -975,7 +976,7 @@ cal();loadTaken();
   const fire=e=>e.dispatchEvent(new Event('change',{bubbles:true}));cb.checked=true;fire(cb);
   if(q.get('tt')){$('tt').value='Two tone';fire($('tt'))}
   if(q.get('ss')){$('up').value='Shooting stars';fire($('up'))}
-  const o=[...$('pkg').options].find(o=>o.dataset.n===n);if(o){$('pkg').value=o.value;fire($('pkg'))}})();
+  const o=[...$('pkg').options].find(o=>o.dataset.n===n);if(o&&!o.disabled){$('pkg').value=o.value;fire($('pkg'))}})();
 </script>
 </body>
 </html>
