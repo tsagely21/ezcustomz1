@@ -473,7 +473,7 @@ function tJob(b){const [tc,tt]=tagOf(b),v=veh(b),p=tdM[b.id]||[],rem=b.estimate_
   <dl>${b.dropoff_time?`<dt>Drop-off</dt><dd>${esc(tm(b.dropoff_time))}</dd>`:''}${b.phone?`<dt>Phone</dt><dd><a href="tel:${esc(b.phone)}" style="color:inherit">${esc(b.phone)}</a></dd>`:''}
   ${/^Two tone: /m.test(b.selections||'')?'<dt>Two tone</dt><dd><b>Yes</b> ($1 per star + $100)</dd>':''}${quoteRows(b.selections,b.estimate_cents!=null)}
   ${b.estimate_cents!=null?`<dt>Total</dt><dd>${usd(b.estimate_cents)}</dd><dt>${b.status==='approved'?'Balance due':'Deposit'}</dt><dd>${b.status!=='approved'?usd(b.deposit_cents)+' requested, held until '+esc(fmtT(b.hold_until)):b.balance_paid_at?'Paid in full':usd(rem)}</dd>`:''}
-  ${p.length?`<dt>Parts</dt><dd>${p.map(x=>esc(x.item+(x.qty>1?' x'+x.qty:''))+(x.ordered_at?' <span class="sm">(ordered)</span>':' <b class="warn">(not ordered)</b>')).join('<br>')}</dd>`:''}</dl></div>`}
+  ${p.length?`<dt>Parts</dt><dd>${p.map(x=>esc(x.item+(x.qty>1?' x'+x.qty:''))+(x.ordered_at?' <span class="sm">(ordered)</span>':'')).join('<br>')}</dd>`:''}</dl></div>`}
 function drawTodo(){const now=new Date(),today=isoD(now),tmr=isoD(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)),on=k=>tdR.filter(b=>b.slot_date===k),
     day=(k,lbl)=>{const j=on(k);return `<section class="card s6"><div class="top"><div><h2>${lbl}</h2><span class="sm">${esc(fmtD(k).replace(/, \d{4}$/,''))}</span></div>${j.length?`<span class="est">${j.length} ${j.length===1?'job':'jobs'}</span>`:''}</div><div>${j.map(tJob).join('')||`<div class="empty">${tdOff[k]!=null?'Day off'+(tdOff[k]?': '+esc(tdOff[k]):'')+'.':'No job '+lbl.toLowerCase()+'.'}</div>`}</div></section>`},
     nT=on(today).length,nM=on(tmr).length,cnt=n=>n?n+(n===1?' job':' jobs'):'no job',
