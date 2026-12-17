@@ -35,7 +35,9 @@ pre{white-space:pre-wrap;background:var(--fill);border:1px solid var(--line);bor
 .og{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.og span{text-align:center;font-size:12px;color:var(--mute)}
 .od{aspect-ratio:1/.56;padding:0;position:relative;font-weight:580;border-radius:13px;min-width:0}.od:disabled{opacity:.3;cursor:default}
 .od.off{background:none;color:var(--mute);text-decoration:line-through;opacity:.6}
-.od.bk::after,.od.hl::after{content:'';position:absolute;bottom:12%;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--s1)}.od.hl::after{background:var(--s2)}
+.od.bk::after,.od.hl::after{content:'';position:absolute;bottom:12%;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--s1)}.od.hl::after{background:var(--s2)}.od.bk2::after{margin-left:-8px;box-shadow:9px 0 0 var(--s1)}
+.od.hp{box-shadow:inset 0 0 0 2px var(--amb)}.od.hp::before{content:'Help';position:absolute;top:7%;right:9%;font-size:9px;font-weight:650;color:var(--amb);display:inline-block}
+.omode{display:flex;gap:6px;margin:0 0 12px}.omode button{flex:1;font-size:14px;padding:8px 10px;color:var(--mute)}.omode button[aria-pressed=true]{background:var(--pick);color:var(--ink);border-color:transparent}
 .rr{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.rr label{flex:1;min-width:140px;display:grid;gap:4px;color:var(--mute);font-size:14px}
 .full{width:100%;margin:0 0 10px}
 .tabs.sub{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--fill);border:1px solid var(--line);margin:0 0 14px;max-width:100%;overflow-x:auto}.tabs.sub button{border:0;background:none;color:var(--mute);padding:5px 14px;font-size:14px;white-space:nowrap}.tabs.sub button[aria-selected=true]{background:var(--pick);color:var(--ink)}
@@ -95,6 +97,8 @@ main{min-width:0}.rail{position:sticky;top:18px;align-self:start;border-radius:2
 .td{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;min-height:84px;padding:6px;border-radius:12px;text-align:left;font-weight:500;min-width:0;overflow:hidden}.td>b{font-size:13px;font-weight:620}
 .td.past{opacity:.55}.td.now{box-shadow:inset 0 0 0 2px var(--vio)}.td[aria-pressed=true]{background:var(--pick);border-color:transparent}.td.off>b{text-decoration:line-through;color:var(--mute)}
 .td i{display:block;font-style:normal;font-size:12px;line-height:1.35;padding:1px 6px;border-radius:6px;border-left:3px solid var(--s1);background:var(--pick);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.td i.h{border-left-color:var(--s2);background:var(--fill)}.td i.o{border-left-color:var(--line);background:none;color:var(--mute)}
+.td.hp{box-shadow:inset 0 0 0 2px var(--amb)}.td.now.hp{box-shadow:inset 0 0 0 2px var(--vio),inset 0 0 0 4px var(--amb)}.hpt{font-size:10px;font-weight:650;color:var(--amb);margin-left:5px}.tcl i.hp{background:none;border:2px solid var(--amb)}.hpl{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;margin:0 0 10px;border-radius:12px;border:1px solid var(--line);font-size:14px}.hpl button{font-size:14px;padding:7px 12px}
+.hpb{padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:12px 0}.hpb input{accent-color:var(--amb)}
 .tcl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:10px 0 0}.tcl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--pick);border-left:3px solid var(--s1)}.tcl i.h{background:var(--fill);border-left-color:var(--s2)}
 @media(max-width:820px){.shell{grid-template-columns:minmax(0,1fr);padding:12px max(16px,env(safe-area-inset-right)) 104px max(16px,env(safe-area-inset-left));gap:0}.rail{display:none}
 .subs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:2px 16px}.subs:empty{display:none}.subs button{white-space:nowrap;font-size:14px;padding:7px 14px;color:var(--mute);display:flex;gap:7px;align-items:center}.subs button[aria-current=page]{background:var(--pick);color:var(--ink);border-color:transparent}.subs .cnt{line-height:17px;min-width:18px;font-size:11px}
@@ -176,10 +180,11 @@ main{min-width:0}.rail{position:sticky;top:18px;align-self:start;border-radius:2
       <div id="gl"></div>
     </div>
     <div id="off" hidden>
-      <p class="note">Your jobs, held days and days off in one place. Tap a day to take it off: it greys out on the quote page so customers can't request it. Tap a crossed-out day to open it back up.</p>
+      <p class="note">Your jobs, held days and days off in one place. Tap a day to take it off: it greys out on the quote page so customers can't request it. Tap a crossed-out day to open it back up. Switch to <b>Help coming</b> to mark days when someone is coming to help: those days can take two jobs instead of one.</p>
       <div class="tiles" id="ost"></div>
       <div class="card">
-        <div class="leg" style="margin-bottom:10px"><span><i style="background:var(--s1)"></i>Confirmed job</span><span><i style="background:var(--s2)"></i>Held for a deposit</span><span style="text-decoration:line-through">Day off</span></div>
+        <div class="omode" id="omode" role="group" aria-label="What tapping a day does"><button type="button" data-mo="off" aria-pressed="true">Tap a day: day off</button><button type="button" data-mo="hp" aria-pressed="false">Tap a day: help coming</button></div>
+        <div class="leg" style="margin-bottom:10px"><span><i style="background:var(--s1)"></i>Confirmed job (two dots = two jobs)</span><span><i style="background:var(--s2)"></i>Held for a deposit</span><span><i style="border:2px solid var(--amb)"></i>Help coming: room for 2 jobs</span><span style="text-decoration:line-through">Day off</span></div>
         <div class="mh"><button type="button" id="op" aria-label="Previous month">&lsaquo;</button><b id="om" aria-live="polite"></b><button type="button" id="ox" aria-label="Next month">&rsaquo;</button></div>
         <div class="og" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
         <div class="og" id="od"></div>
@@ -194,6 +199,8 @@ main{min-width:0}.rail{position:sticky;top:18px;align-self:start;border-radius:2
       <div id="obk"></div>
       <h2>Upcoming days off</h2>
       <div id="ol"></div>
+      <h2>Upcoming help days</h2>
+      <div id="ohl"></div>
     </div>
   </section>
 </main>
@@ -207,8 +214,8 @@ const FORMSUBMIT='https://formsubmit.co/ajax/hunteraucoin12@gmail.com'; // same 
 /* ============================================================================================================================== */
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let token=sessionStorage.getItem('ezt')||'';
-const ERR={has_deposit:'This booking has a paid deposit, so it can only go back to Confirmed.',not_closed:'This booking is not cancelled or declined. Refreshing.',slot_taken:'That day is already confirmed for someone else.',not_pending:'This booking was already handled. Refreshing.',not_approved:'That booking is no longer confirmed. Refreshing.',not_admin:'This account is not set up as an admin.',not_found:'Booking not found.',bad_range:'"To" date is before "From" date.',range_too_long:'Pick a range of a year or less.',
-  slot_held:'That day is held for another customer who has a deposit link. Release their hold first (Awaiting deposit tab).',day_blocked:'That day is marked as a day off. Remove it in Calendar first.',
+const ERR={has_deposit:'This booking has a paid deposit, so it can only go back to Confirmed.',not_closed:'This booking is not cancelled or declined. Refreshing.',slot_taken:'That day is already full (one job, or two on a help day).',not_pending:'This booking was already handled. Refreshing.',not_approved:'That booking is no longer confirmed. Refreshing.',not_admin:'This account is not set up as an admin.',not_found:'Booking not found.',bad_range:'"To" date is before "From" date.',range_too_long:'Pick a range of a year or less.',
+  slot_held:'That day is held for another customer who has a deposit link. Release their hold first (Awaiting deposit tab).',day_blocked:'That day is marked as a day off. Remove it in Calendar first.',day_has_two:'That day already has two jobs (confirmed or held). Move or cancel one before taking help off.',
   bad_estimate:'Enter an estimated total between $1 and $100,000.',bad_deposit:'The deposit must be at least $1 and no more than the estimated total.',bad_hold:'Pick how long to hold the day.',invalid_date:'Pick a date after today.',
   bad_item:'Type what the item is.',bad_qty:'"How many" has to be 1 to 99.',
   terms_locked:'Published terms can\'t be changed. Start a new version instead.',bad_version:'Version name: letters, numbers, dots or dashes only, like v2.',invalid_input:'The terms or checkbox text is too short or too long.'};
@@ -347,13 +354,16 @@ function share(b){const l=location.origin+'/pay.html?t='+b.pay_token,ph=(b.phone
   const t=`Hi ${b.name.split(' ')[0]}, your EZ CUSTOMZ quote is approved! Estimated total ${usd(b.estimate_cents)}. To lock in ${fmtD(b.slot_date)}, please review our deposit terms and pay your ${usd(b.deposit_cents)} deposit here: ${l} . We're holding the date until ${fmtT(b.hold_until)} Central.`;
   return `<div class="box"><b>Customer's deposit link</b><div class="lnk"><input readonly value="${esc(l)}" aria-label="Deposit link"><button type="button" data-x="copy" data-v="${esc(l)}">Copy link</button>
   <a href="sms:${esc(ph)}?&body=${esc(encodeURIComponent(t))}">Text it</a><a href="mailto:${esc(b.email)}?subject=${esc(encodeURIComponent('Your EZ CUSTOMZ quote is approved'))}&body=${esc(encodeURIComponent(t))}">Email it</a><a href="${esc(l)}" target="_blank" rel="noopener">Preview</a></div></div>`}
+let HP=null; // help days (admin_list_help_days); null = help_days.sql not run yet, so the box stays hidden
+const fmtS0=s=>new Date(s+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+const helpBox=b=>HP&&b.slot_date>=isoD(new Date())?`<label class="chk hpb"><input type="checkbox" data-hp="${esc(b.slot_date)}"${HP.has(b.slot_date)?' checked':''}> We'll have help on ${esc(fmtS0(b.slot_date))}: keep this day open for a second job</label>`:'';
 const move=b=>`<form class="box" data-f="move" data-id="${b.id}"><b>Reschedule</b><div class="rr"><label>New date<input type="date" name="d" required min="${isoD(new Date(Date.now()+864e5))}"></label></div><button class="full">Move to this date</button>
   <p class="note" style="margin:6px 0 0">${b.status==='approved'?'The old date goes to your days off in Calendar, so it stays blocked until you remove it there.':b.pay_status==='conflict'?'Confirms the booking on the new date.':b.pay_status==='awaiting'?'The hold and deposit link move to the new date.':'Changes the requested date. It stays unpaid.'}</p></form>`;
 function actions(b){const A=(a,c,t)=>`<button class="${c}" data-a="${a}" data-id="${b.id}">${t}</button>`;
   if(b.pay_status==='conflict')return move(b)+`<div class="acts">${A('decline_booking','dec','Decline')}</div>`;
-  if(b.status==='pending'&&b.pay_status==='awaiting')return share(b)+linkForm(b,b.estimate_cents,b.deposit_cents,'Change amounts or extend the hold')+move(b)+`<div class="acts">${A('admin_release_hold','cnl','Release hold')}${A('decline_booking','dec','Decline')}</div>`;
-  if(b.status==='pending')return linkForm(b,fromSel(b,/Estimate:\s*\$([\d,.]+)/),fromSel(b,/Deposit to schedule: \$([\d,.]+)/),'Approve the quote and request a deposit')+move(b)+`<div class="acts">${A('approve_booking','acc','Confirm without deposit')}${A('decline_booking','dec','Decline')}</div>`;
-  if(b.status==='approved')return `<form class="box" data-f="est" data-id="${b.id}"><b>Final price</b><div class="rr"><label>Adjusted total ($), only after the customer approves<input name="e" inputmode="decimal" required value="${esc(dol(b.estimate_cents))}"></label></div>
+  if(b.status==='pending'&&b.pay_status==='awaiting')return share(b)+helpBox(b)+linkForm(b,b.estimate_cents,b.deposit_cents,'Change amounts or extend the hold')+move(b)+`<div class="acts">${A('admin_release_hold','cnl','Release hold')}${A('decline_booking','dec','Decline')}</div>`;
+  if(b.status==='pending')return helpBox(b)+linkForm(b,fromSel(b,/Estimate:\s*\$([\d,.]+)/),fromSel(b,/Deposit to schedule: \$([\d,.]+)/),'Approve the quote and request a deposit')+move(b)+`<div class="acts">${A('approve_booking','acc','Confirm without deposit')}${A('decline_booking','dec','Decline')}</div>`;
+  if(b.status==='approved')return helpBox(b)+`<form class="box" data-f="est" data-id="${b.id}"><b>Final price</b><div class="rr"><label>Adjusted total ($), only after the customer approves<input name="e" inputmode="decimal" required value="${esc(dol(b.estimate_cents))}"></label></div>
     <div class="acts"><button>Update total</button><button type="button" data-x="bal" data-id="${b.id}" data-v="${b.balance_paid_at?0:1}">${b.balance_paid_at?'Undo paid in full':'Mark balance paid'}</button></div></form>`+move(b)+`<div class="acts">${A('cancel_booking','cnl','Cancel booking')}${A('delete_booking','dec','Delete')}</div>`;
   return `<form class="box" data-f="restore" data-id="${b.id}"><b>Restore this booking</b><p class="note" style="margin:0 0 6px">Cancelled or declined by mistake? Put it back.</p>
     <div class="rr"><label>Move it to<select name="to"><option value="approved">Confirmed${b.deposit_paid_cents!=null?' (deposit stays on file)':''}</option>${b.deposit_paid_cents==null?'<option value="pending">New requests (review again)</option>':''}</select></label>
@@ -369,7 +379,7 @@ function quoteRows(s,m2){const o=[];let nt=false;(s||'').split('\n').forEach(l=>
 let RB={};
 async function load(){
   $('am').textContent='';$('am').className='msg';
-  try{const rows=await api(`/rest/v1/bookings?${Q[tab]}&order=${tab==='pending'?'created_at.desc':'slot_date.asc,created_at.asc'}`);RB={};rows.forEach(b=>RB[b.id]=b);
+  try{const [rows,hd]=await Promise.all([api(`/rest/v1/bookings?${Q[tab]}&order=${tab==='pending'?'created_at.desc':'slot_date.asc,created_at.asc'}`),rpc('admin_list_help_days').catch(()=>null)]);RB={};rows.forEach(b=>RB[b.id]=b);HP=hd&&new Set(hd.map(r=>r.day));
     if(tab==='pending')rows.sort((a,b)=>(qPrice(b)??-1)-(qPrice(a)??-1)); // new requests: highest quote first, custom quotes last, ties newest first
     $('list').innerHTML=rows.length?rows.map(b=>{const [tc,tt]=tagOf(b),v=veh(b);return `
     <article class="card">
@@ -389,12 +399,15 @@ $('list').onclick=async e=>{const x=e.target.closest('button[data-x]');
   if(x){if(x.dataset.x==='copy'){try{await navigator.clipboard.writeText(x.dataset.v);x.textContent='Copied'}catch(_){x.parentNode.querySelector('input').select()}return}
     return act(x,'admin_set_balance_paid',{p_id:x.dataset.id,p_paid:x.dataset.v==='1'})}
   const b=e.target.closest('button[data-a]');if(!b)return;
-  const ask={approve_booking:'Confirm this booking without an online deposit? The whole day will be blocked on the public calendar.',
+  const ask={approve_booking:'Confirm this booking without an online deposit? The day will be blocked on the public calendar (on a help day, once it has two jobs).',
     cancel_booking:'Cancel this confirmed booking? The record is kept. The day stays blocked (it moves to your days off in Calendar) until you remove it there. Deposits are not refunded automatically. If a refund is owed, do it in the Stripe Dashboard.',
     delete_booking:'Permanently delete this booking? This cannot be undone. If it was confirmed, the day opens up again on the public calendar. Payment and agreement records stay in the Payments tab.',
     admin_release_hold:'Stop waiting for this deposit? The day is released and the customer\'s link stops working.'}[b.dataset.a];
   if(ask&&!confirm(ask))return;
   act(b,b.dataset.a,{p_id:b.dataset.id})};
+$('list').onchange=async e=>{const c=e.target;if(!c.dataset||!c.dataset.hp)return;const k=c.dataset.hp,on=c.checked;c.disabled=true;$('am').textContent='';let err='';
+  try{await rpc('admin_set_help_day',{p_day:k,p_on:on})}catch(x){err=x.message}
+  await load();$('am').textContent=err||(on?`Help marked for ${fmtS0(k)}: that day can now take two jobs.`:`Help taken off ${fmtS0(k)}: back to one job that day.`);$('am').className=err?'msg':'msg ok'};
 $('list').onsubmit=e=>{e.preventDefault();const f=e.target,F=f.elements,id=f.dataset.id,btn=f.querySelector('button');$('am').textContent='';
   if(f.dataset.f==='link'){const est=cents(F.e.value),dep=cents(F.d.value);
     if(!(est>=100&&est<=1e7))return $('am').textContent=ERR.bad_estimate;
@@ -408,7 +421,7 @@ $('list').onsubmit=e=>{e.preventDefault();const f=e.target,F=f.elements,id=f.dat
       if(note){$('am').textContent=note;$('am').className=/^Deposit link emailed/.test(note)?'msg ok':'msg'}})()}
   if(f.dataset.f==='est'){const est=cents(F.e.value);if(!(est>=100&&est<=1e7))return $('am').textContent=ERR.bad_estimate;return act(btn,'admin_set_estimate',{p_id:id,p_estimate_cents:est})}
   if(f.dataset.f==='restore'){const to=F.to.value;
-    if(!confirm(`Restore this booking to ${to==='approved'?'Confirmed':'New requests'} on ${fmtD(F.d.value)}?`+(to==='approved'?' The whole day will be blocked on the public calendar.':'')))return;
+    if(!confirm(`Restore this booking to ${to==='approved'?'Confirmed':'New requests'} on ${fmtD(F.d.value)}?`+(to==='approved'?' The day will be blocked on the public calendar (on a help day, once it has two jobs).':'')))return;
     return act(btn,'admin_restore_booking',{p_id:id,p_to:to,p_date:F.d.value},to==='approved'?'approved':'pending')}
   if(f.dataset.f==='move'){if(!confirm('Move this booking to '+fmtD(F.d.value)+'?'))return;return act(btn,'admin_reschedule',{p_id:id,p_date:F.d.value},RB[id].status==='approved'||RB[id].pay_status==='conflict'?'approved':null)}};
 
@@ -459,12 +472,12 @@ $('tl').onclick=e=>{const b=e.target.closest('[data-pub]');if(!b)return;
   tdo(b,[tsave(b.closest('form')),['admin_publish_terms',{p_version:b.dataset.pub}]])};
 
 /* to do: today's and tomorrow's jobs (confirmed + held for a deposit) with everything they booked (quoteRows), then a month calendar with each job on its day */
-let tdR=[],tdOff={},tdM={},tdy=null,tdm=0,tdSel='';
+let tdR=[],tdOff={},tdM={},tdH=null,tdy=null,tdm=0,tdSel='';
 const tm=t=>t?new Date('2000-01-01T'+t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'',fN=n=>String(n||'').trim().split(/\s+/)[0];
 async function loadTodo(){
   $('am').textContent='';
-  try{const [b,o,m]=await Promise.all([api('/rest/v1/bookings?or=(status.eq.approved,and(status.eq.pending,pay_status.eq.awaiting))&select=id,slot_date,dropoff_time,name,phone,service,selections,status,pay_status,hold_until,estimate_cents,deposit_cents,deposit_paid_cents,refunded_cents,balance_paid_at&order=slot_date.asc,created_at.asc'),rpc('admin_list_blocked_days').catch(()=>[]),rpc('admin_list_materials').catch(()=>[])]);
-    tdR=b.filter(x=>x.status==='approved'||held(x));tdOff={};(o||[]).forEach(r=>tdOff[r.day]=r.note||'');tdM={};(m||[]).forEach(x=>{if(x.booking_id)(tdM[x.booking_id]=tdM[x.booking_id]||[]).push(x)})}
+  try{const [b,o,m,hd]=await Promise.all([api('/rest/v1/bookings?or=(status.eq.approved,and(status.eq.pending,pay_status.eq.awaiting))&select=id,slot_date,dropoff_time,name,phone,service,selections,status,pay_status,hold_until,estimate_cents,deposit_cents,deposit_paid_cents,refunded_cents,balance_paid_at&order=slot_date.asc,created_at.asc'),rpc('admin_list_blocked_days').catch(()=>[]),rpc('admin_list_materials').catch(()=>[]),rpc('admin_list_help_days').catch(()=>null)]);
+    tdH=hd&&new Set(hd.map(r=>r.day));tdR=b.filter(x=>x.status==='approved'||held(x));tdOff={};(o||[]).forEach(r=>tdOff[r.day]=r.note||'');tdM={};(m||[]).forEach(x=>{if(x.booking_id)(tdM[x.booking_id]=tdM[x.booking_id]||[]).push(x)})}
   catch(x){tdR=[];$('am').textContent=x.message}
   if(tdy==null){const n=new Date();tdy=n.getFullYear();tdm=n.getMonth();tdSel=isoD(n)}
   drawTodo()}
@@ -474,30 +487,33 @@ function tJob(b){const [tc,tt]=tagOf(b),v=veh(b),p=tdM[b.id]||[],rem=b.estimate_
   ${/^Two tone: /m.test(b.selections||'')?'<dt>Two tone</dt><dd><b>Yes</b> ($1 per star + $100)</dd>':''}${quoteRows(b.selections,b.estimate_cents!=null)}
   ${b.estimate_cents!=null?`<dt>Total</dt><dd>${usd(b.estimate_cents)}</dd><dt>${b.status==='approved'?'Balance due':'Deposit'}</dt><dd>${b.status!=='approved'?usd(b.deposit_cents)+' requested, held until '+esc(fmtT(b.hold_until)):b.balance_paid_at?'Paid in full':usd(rem)}</dd>`:''}
   ${p.length?`<dt>Parts</dt><dd>${p.map(x=>esc(x.item+(x.qty>1?' x'+x.qty:''))+(x.ordered_at?' <span class="sm">(ordered)</span>':'')).join('<br>')}</dd>`:''}</dl></div>`}
+const hpOn=k=>!!(tdH&&tdH.has(k));
 function drawTodo(){const now=new Date(),today=isoD(now),tmr=isoD(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)),on=k=>tdR.filter(b=>b.slot_date===k),
-    day=(k,lbl)=>{const j=on(k);return `<section class="card s6"><div class="top"><div><h2>${lbl}</h2><span class="sm">${esc(fmtD(k).replace(/, \d{4}$/,''))}</span></div>${j.length?`<span class="est">${j.length} ${j.length===1?'job':'jobs'}</span>`:''}</div><div>${j.map(tJob).join('')||`<div class="empty">${tdOff[k]!=null?'Day off'+(tdOff[k]?': '+esc(tdOff[k]):'')+'.':'No job '+lbl.toLowerCase()+'.'}</div>`}</div></section>`},
+    day=(k,lbl)=>{const j=on(k);return `<section class="card s6"><div class="top"><div><h2>${lbl}</h2><span class="sm">${esc(fmtD(k).replace(/, \d{4}$/,''))}</span></div><span style="display:flex;gap:6px;flex-wrap:wrap">${hpOn(k)?'<span class="est" style="color:var(--amb);border-color:var(--amb)">Help coming</span>':''}${j.length?`<span class="est">${j.length} ${j.length===1?'job':'jobs'}</span>`:''}</span></div><div>${j.map(tJob).join('')||`<div class="empty">${tdOff[k]!=null?'Day off'+(tdOff[k]?': '+esc(tdOff[k]):'')+'.':'No job '+lbl.toLowerCase()+'.'}</div>`}</div></section>`},
     nT=on(today).length,nM=on(tmr).length,cnt=n=>n?n+(n===1?' job':' jobs'):'no job',
     first=new Date(tdy,tdm,1),mk=isoD(first).slice(0,7),inM=tdR.filter(b=>b.slot_date.startsWith(mk));
   let g=['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>`<span aria-hidden="true">${d}</span>`).join('')+'<span></span>'.repeat(first.getDay());
   for(let d=1,n=new Date(tdy,tdm+1,0).getDate();d<=n;d++){const k=isoD(new Date(tdy,tdm,d)),j=on(k),off=tdOff[k]!=null;
-    g+=`<button type="button" class="td${k<today?' past':''}${k===today?' now':''}${off?' off':''}" data-k="${k}" aria-pressed="${k===tdSel}" aria-label="${esc(fmtD(k))}: ${j.length?esc(j.map(b=>b.name).join(', ')):off?'day off':'no jobs'}"><b>${d}</b>${j.map(b=>`<i class="${b.status==='approved'?'':'h'}">${esc(fN(b.name))}</i>`).join('')}${off&&!j.length?'<i class="o">Off</i>':''}</button>`}
+    g+=`<button type="button" class="td${k<today?' past':''}${k===today?' now':''}${off?' off':''}${hpOn(k)?' hp':''}" data-k="${k}" aria-pressed="${k===tdSel}" aria-label="${esc(fmtD(k))}${hpOn(k)?', help coming':''}: ${j.length?esc(j.map(b=>b.name).join(', ')):off?'day off':'no jobs'}"><b>${d}${hpOn(k)?'<span class="hpt">Help</span>':''}</b>${j.map(b=>`<i class="${b.status==='approved'?'':'h'}">${esc(fN(b.name))}</i>`).join('')}${off&&!j.length?'<i class="o">Off</i>':''}</button>`}
   const sj=tdSel?on(tdSel):[];
   $('todo').innerHTML=`<p class="note">${esc(now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))}. You have ${cnt(nT)} today and ${cnt(nM)} tomorrow.</p>
   <div class="g">${day(today,'Today')}${day(tmr,'Tomorrow')}
   <section class="card s8"><div class="mh"><button type="button" data-m="-1" aria-label="Previous month">&lsaquo;</button><div style="text-align:center"><b aria-live="polite">${esc(first.toLocaleDateString('en-US',{month:'long',year:'numeric'}))}</b><br><span class="sm">${cnt(inM.length).replace('no job','No jobs')}</span></div><button type="button" data-m="1" aria-label="Next month">&rsaquo;</button></div>
-    <div class="tc">${g}</div><div class="tcl"><span><i></i>Confirmed job</span><span><i class="h"></i>Held for a deposit</span><span style="text-decoration:line-through">Day off</span><span>Tap a day to see its jobs</span></div></section>
-  <section class="card s4"><h2>${tdSel?esc(fmtD(tdSel).replace(/, \d{4}$/,'')):'Pick a day'}</h2><div>${tdSel?(sj.map(tJob).join('')||`<div class="empty">${tdOff[tdSel]!=null?'Day off'+(tdOff[tdSel]?': '+esc(tdOff[tdSel]):'')+'.':'No jobs this day.'}</div>`):'<div class="empty">Tap a day in the calendar to see its jobs.</div>'}</div></section></div>`}
-$('todo').onclick=e=>{const m=e.target.closest('[data-m]'),d=e.target.closest('.td');
+    <div class="tc">${g}</div><div class="tcl"><span><i></i>Confirmed job</span><span><i class="h"></i>Held for a deposit</span>${tdH?'<span><i class="hp"></i>Help coming: room for 2 jobs</span>':''}<span style="text-decoration:line-through">Day off</span><span>Tap a day to see its jobs</span></div></section>
+  <section class="card s4"><h2>${tdSel?esc(fmtD(tdSel).replace(/, \d{4}$/,'')):'Pick a day'}</h2>${tdH&&tdSel&&tdSel>=today?`<div class="hpl"><span>${hpOn(tdSel)?'<b style="color:var(--amb)">Help coming.</b> This day can take 2 jobs.':'One job this day. Help coming?'}</span><button type="button" data-hpd="${tdSel}"${hpOn(tdSel)?' class="dec"':''}>${hpOn(tdSel)?'Remove help':'Mark help coming'}</button></div>`:''}<div>${tdSel?(sj.map(tJob).join('')||`<div class="empty">${tdOff[tdSel]!=null?'Day off'+(tdOff[tdSel]?': '+esc(tdOff[tdSel]):'')+'.':'No jobs this day.'}</div>`):'<div class="empty">Tap a day in the calendar to see its jobs.</div>'}</div></section></div>`}
+$('todo').onclick=async e=>{const m=e.target.closest('[data-m]'),d=e.target.closest('.td'),hb=e.target.closest('[data-hpd]');
+  if(hb){const k=hb.dataset.hpd;hb.disabled=true;$('am').textContent='';let err='';try{await rpc('admin_set_help_day',{p_day:k,p_on:!hpOn(k)})}catch(x){err=x.message}await loadTodo();if(err)$('am').textContent=err;return}
   if(m){tdm+=+m.dataset.m;if(tdm<0){tdm=11;tdy--}if(tdm>11){tdm=0;tdy++}const mk=isoD(new Date(tdy,tdm,1)).slice(0,7),t=isoD(new Date());tdSel=t.startsWith(mk)?t:((tdR.find(b=>b.slot_date.startsWith(mk))||{}).slot_date||'');drawTodo()}
   else if(d){tdSel=d.dataset.k;drawTodo()}};
 
 /* days off */
 const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-let offRows=[],apprDays=new Set(),heldDays=new Set(),dayRows=[],ovy=new Date().getFullYear(),ovm=new Date().getMonth(),busy=false;
+let offRows=[],apprDays=new Set(),heldDays=new Set(),dayRows=[],hpDays=new Set(),apprN={},oMode='off',hpOK=false,ovy=new Date().getFullYear(),ovm=new Date().getMonth(),busy=false;
 const rpc=(n,b={})=>api('/rest/v1/rpc/'+n,{method:'POST',body:JSON.stringify(b)});
 async function loadOff(){
   $('am').textContent='';
-  try{const [o,b]=await Promise.all([rpc('admin_list_blocked_days'),api('/rest/v1/bookings?or=(status.eq.approved,and(status.eq.pending,pay_status.eq.awaiting))&select=id,slot_date,name,service,selections,status,pay_status,hold_until,deposit_cents,deposit_paid_cents,refunded_cents&order=slot_date.asc')]);
+  try{const [o,b,hd]=await Promise.all([rpc('admin_list_blocked_days'),api('/rest/v1/bookings?or=(status.eq.approved,and(status.eq.pending,pay_status.eq.awaiting))&select=id,slot_date,name,service,selections,status,pay_status,hold_until,deposit_cents,deposit_paid_cents,refunded_cents&order=slot_date.asc'),rpc('admin_list_help_days').catch(()=>null)]);
+    hpOK=!!hd;hpDays=new Set((hd||[]).map(r=>r.day));apprN={};b.forEach(x=>{if(x.status==='approved')apprN[x.slot_date]=(apprN[x.slot_date]||0)+1});
     offRows=o||[];dayRows=b.filter(x=>x.status==='approved'||held(x));apprDays=new Set(b.filter(x=>x.status==='approved').map(x=>x.slot_date));heldDays=new Set(b.filter(held).map(x=>x.slot_date))}
   catch(x){$('am').textContent=/could not find the function/i.test(x.message)?'The calendar isn\'t set up yet. Run supabase/days_off.sql in the Supabase SQL Editor.':x.message}
   drawOff();
@@ -506,13 +522,13 @@ function drawOff(){
   const s=new Set(offRows.map(r=>r.day)),today=isoD(new Date()),now=new Date();
   $('om').textContent=new Date(ovy,ovm,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
   let h='<span></span>'.repeat(new Date(ovy,ovm,1).getDay());
-  for(let d=1,n=new Date(ovy,ovm+1,0).getDate();d<=n;d++){const k=isoD(new Date(ovy,ovm,d)),off=s.has(k),bk=apprDays.has(k),hl=!bk&&heldDays.has(k);
-    h+=`<button type="button" class="od${off?' off':''}${bk?' bk':''}${hl?' hl':''}" data-k="${k}" ${k<today?'disabled':''} aria-pressed="${off}" aria-label="${esc(fmtD(k))}${off?', day off':''}${bk?', confirmed booking':''}${hl?', held for a deposit':''}">${d}</button>`}
+  for(let d=1,n=new Date(ovy,ovm+1,0).getDate();d<=n;d++){const k=isoD(new Date(ovy,ovm,d)),off=s.has(k),bk=apprDays.has(k),hl=!bk&&heldDays.has(k),hp=hpDays.has(k),two=apprN[k]>1;
+    h+=`<button type="button" class="od${off?' off':''}${bk?' bk':''}${two?' bk2':''}${hl?' hl':''}${hp?' hp':''}" data-k="${k}" ${k<today?'disabled':''} aria-pressed="${oMode==='hp'?hp:off}" aria-label="${esc(fmtD(k))}${off?', day off':''}${hp?', help coming':''}${bk?(two?', two confirmed jobs':', confirmed booking'):''}${hl?', held for a deposit':''}">${d}</button>`}
   $('od').innerHTML=h;
   const mk=isoD(new Date(ovy,ovm,1)).slice(0,7),mr=dayRows.filter(r=>r.slot_date.startsWith(mk));
   $('obk').innerHTML=mr.length?mr.map(r=>{const [tc,tt]=tagOf(r),v=veh(r);return `<div class="card"><div class="top"><div class="when">${esc(fmtD(r.slot_date))}</div><span class="tag ${tc}">${esc(tt)}</span></div>
     <dl><dt>Customer</dt><dd>${esc(r.name)}</dd>${v?`<dt>Vehicle</dt><dd>${esc(v)}</dd>`:''}<dt>Service</dt><dd>${esc(r.service)}</dd><dt>Deposit</dt><dd>${r.deposit_paid_cents!=null?usd(r.deposit_paid_cents)+' paid'+(r.refunded_cents?', '+usd(r.refunded_cents)+' refunded':''):r.status==='approved'?'none (confirmed manually)':usd(r.deposit_cents)+' requested, held until '+esc(fmtT(r.hold_until))}</dd></dl></div>`}).join(''):`<div class="empty">No bookings this month.</div>`;
-  const dn=new Date(ovy,ovm+1,0).getDate(),conf=mr.filter(r=>r.status==='approved').length,offN=offRows.filter(r=>r.day.startsWith(mk)).length;$('ost').innerHTML=tiles([['Confirmed jobs',conf,'this month'],['Held for a deposit',mr.length-conf,'this month'],['Days off',offN,'of '+dn+' days']]);
+  const dn=new Date(ovy,ovm+1,0).getDate(),conf=mr.filter(r=>r.status==='approved').length,offN=offRows.filter(r=>r.day.startsWith(mk)).length,hpN=[...hpDays].filter(k=>k.startsWith(mk)).length;$('ost').innerHTML=tiles([['Confirmed jobs',conf,'this month'],['Held for a deposit',mr.length-conf,'this month'],['Days off',offN,'of '+dn+' days'],['Help days',hpN,'room for 2 jobs']]);
   $('op').disabled=ovy===now.getFullYear()&&ovm===now.getMonth();
   const up=offRows.filter(r=>r.day>=today);
   $('ol').innerHTML=up.length?up.map(r=>`
@@ -520,13 +536,20 @@ function drawOff(){
       <input data-n="${r.day}" maxlength="200" value="${esc(r.note)}" placeholder="Note (optional)">
       <button data-s="${r.day}">Save note</button><button class="dec" data-u="${r.day}">Remove</button></div>`).join('')
     :`<div class="empty">No days off scheduled.</div>`;
+  const hu=[...hpDays].filter(k=>k>=today).sort();
+  $('ohl').innerHTML=hu.length?hu.map(k=>`<div class="card orow"><div class="when">${esc(fmtD(k))} <span class="tag approved">${apprN[k]||0} of 2 jobs</span></div><button class="dec" data-hu="${k}">Remove help</button></div>`).join('')
+    :`<div class="empty">${hpOK?'No help days marked. Switch to "Tap a day: help coming" above, or tick "We\'ll have help" on a request.':'Help days aren\'t set up yet. Run supabase/help_days.sql in the Supabase SQL Editor.'}</div>`;
+  document.querySelectorAll('#omode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mo===oMode));
 }
 async function offDo(fn,b){if(busy)return;busy=true;$('am').textContent='';let err='';
-  try{await rpc(fn,b)}catch(x){err=x.message}
+  try{await rpc(fn,b)}catch(x){err=fn==='admin_set_help_day'&&/could not find the function/i.test(x.message)?'Help days aren\'t set up yet. Run supabase/help_days.sql in the Supabase SQL Editor.':x.message}
   busy=false;await loadOff();if(err)$('am').textContent=err}
 $('op').onclick=()=>{if(--ovm<0){ovm=11;ovy--}drawOff()};
 $('ox').onclick=()=>{if(++ovm>11){ovm=0;ovy++}drawOff()};
+$('omode').onclick=e=>{const b=e.target.closest('[data-mo]');if(!b)return;oMode=b.dataset.mo;drawOff()};
+$('ohl').onclick=e=>{const b=e.target.closest('[data-hu]');if(b)offDo('admin_set_help_day',{p_day:b.dataset.hu,p_on:false})};
 $('od').onclick=e=>{const b=e.target.closest('.od');if(!b||b.disabled)return;const k=b.dataset.k;
+  if(oMode==='hp')return offDo('admin_set_help_day',{p_day:k,p_on:!hpDays.has(k)});
   if(b.classList.contains('off'))return offDo('unblock_day',{p_day:k});
   if(apprDays.has(k)&&!confirm('There is a confirmed booking on this day. Take it off anyway? The booking stays; cancel it from Confirmed if needed.'))return;
   offDo('block_days',{p_from:k,p_to:k,p_note:''})};

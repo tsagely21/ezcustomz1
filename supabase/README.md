@@ -9,6 +9,7 @@ The site's data lives in a Supabase project (Postgres + Auth). The front end onl
 | `days_off.sql` | `blocked_days` table, days-off functions, and the trigger that rejects bookings on blocked days |
 | `hardening.sql` | Replaces `create_booking_request` with input length limits and spam caps |
 | `squeeze.sql` | Squeeze-in bookings (+$250 onto ambient-only days): `squeeze` column, `day_taken()`, `get_squeeze_days`, `approve_booking`. Run before `hardening.sql` |
+| `help_days.sql` | Help days: a day marked "help coming" takes two regular jobs. `help_days` table, `day_cap()`, `bookings.slot` + `bookings_one_per_slot`, new `day_taken`/`day_held`/`get_taken_days`/`get_held_days`/`get_squeeze_days`, `admin_set_help_day`, `admin_list_help_days`. Run after `squeeze.sql`, `deposits.sql` (and `dropoff.sql`) |
 | `deposits.sql` | Stripe deposits: payment fields on `bookings`, versioned terms, agreement records, Stripe event log, date holds. See `STRIPE_SETUP.md` |
 | `functions/` | Edge Functions `create-checkout` and `stripe-webhook` (Stripe secret key lives in Edge Function secrets) |
 | `reviews.sql` | `reviews` table (`pending` / `approved` / `rejected`), public `get_reviews` (approved only) and `submit_review` (length limits, spam caps), admin `admin_list_reviews`, `set_review_status`, `delete_review` |

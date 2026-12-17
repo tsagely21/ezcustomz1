@@ -11,6 +11,7 @@ Supabase project `umvdxjnhzehcoujrishh`. Base tables, `bookings` RPCs and `is_ad
 - Statuses: `pending`, `approved`, `declined`, `cancelled`. Approved blocks the whole day publicly.
 - `reject_blocked_booking` before-insert trigger raises `day_blocked`; site surfaces `slot_taken`, `day_blocked`, `too_many_requests`.
 - Squeeze-ins (`squeeze.sql`): `bookings.squeeze`; a squeeze-in can share a day whose confirmed work is ambient lighting only, max one per day. Every "is this day taken" check goes through `day_taken(day, squeeze, except_id)`; two partial unique indexes back it up.
+- Help days (`help_days.sql`): `help_days` table; `day_cap(day)` = 2 on a help day, else 1. `day_taken` (regular) = confirmed jobs >= cap; `day_held` = a hold exists and holds + confirmed >= cap. Each confirmed regular job gets `bookings.slot` 1 or 2 (`assign_slot` trigger); unique index `bookings_one_per_slot (slot_date, slot)` replaced `bookings_one_approved_per_day`. `get_taken_days` / `get_held_days` return only full days, so the quote page needs no change; `get_squeeze_days` skips days with room. Admin: `admin_list_help_days()`, `admin_set_help_day(p_day,p_on)` (refuses `day_has_two` while 2 jobs/holds are on it; renumbers the remaining job to slot 1).
 - Cancelling an approved booking copies the day into `blocked_days` (owner releases it in Days off).
 
 ## Deposits (Stripe) — `deposits.sql`, `supabase/STRIPE_SETUP.md`
@@ -27,7 +28,7 @@ Supabase project `umvdxjnhzehcoujrishh`. Base tables, `bookings` RPCs and `is_ad
 - `materials_for(service, selections)` maps quote options -> items: starlight kit by star count (skipped if "Customer supplies kit"), Suede wrap, Shooting star kit, Suede sunvisors, Sunroof LED strips (standard/panoramic), Ambient lighting kit, "Speaker rack: <style>" / "Speaker box: <placement>", Custom logo. Update it when quote option wording changes.
 
 ## Telegram bot — `telegram.sql`, `functions/telegram-bot`, `supabase/TELEGRAM_SETUP.md`
-- @ezcustomz_bot. Insert trigger (`pg_net`) pings the function once per booking (`tg_notified_at`). Buttons: Send link (form's estimate/deposit, 48 h hold, `admin_send_deposit_link` + `send-deposit-link` email) / Change price (reply `1200 300`) / Decline; `/pending` re-lists; `/id` shows ids.
+- @ezcustomz_bot. Cards also have "👥 We'll have help that day" (toggles `admin_set_help_day`; hidden until `help_days.sql` is run). Insert trigger (`pg_net`) pings the function once per booking (`tg_notified_at`). Buttons: Send link (form's estimate/deposit, 48 h hold, `admin_send_deposit_link` + `send-deposit-link` email) / Change price (reply `1200 300`) / Decline; `/pending` re-lists; `/id` shows ids.
 - Cards go to `TELEGRAM_CHAT_ID` (private or group); only `TELEGRAM_ADMIN_IDS` (default = chat id) can act, inside that chat. Webhook secret = SHA-256 of `<token>:ez-hook`.
 - "📱 Text it from my phone" opens `text.html#p=<phone>&b=<msg>` (fragment never hits a server), which opens the phone's Messages app (Telegram buttons can't open `sms:`).
 
