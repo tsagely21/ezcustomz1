@@ -170,3 +170,74 @@ begin
 end $$;
 revoke execute on function public.admin_cancel_help_request(uuid) from public, anon;
 grant execute on function public.admin_cancel_help_request(uuid) to authenticated;
+
+-- Helpers tab (admin): phone + last login per helper, edit / turn off / delete, richer overview.
+alter table public.helpers add column if not exists phone text not null default '' check (length(phone) <= 30);
+alter table public.helpers add column if not exists last_login_at timestamptz;
+
+create or replace function public.helper_stamp_login() returns trigger language plpgsql security definer set search_path = public as $$
+begin update public.helpers set last_login_at = now() where id = new.helper_id; return new; end $$;
+drop trigger if exists helper_sessions_stamp on public.helper_sessions;
+create trigger helper_sessions_stamp after insert on public.helper_sessions for each row execute function public.helper_stamp_login();
+
+drop function if exists public.admin_set_helper(text, text, text);
+create or replace function public.admin_set_helper(p_username text, p_password text, p_name text default '', p_phone text default '')
+returns void language plpgsql volatile security definer set search_path = public, extensions as $$
+declare u text := lower(trim(coalesce(p_username, '')));
+begin
+  if not public.is_admin() then raise exception 'not_admin'; end if;
+  if u !~ '^[a-z0-9._-]{2,40}$' then raise exception 'bad_username'; end if;
+  if length(coalesce(p_password, '')) < 6 then raise exception 'short_password'; end if;
+  insert into public.helpers (username, pass_hash, name, phone) values (u, crypt(p_password, gen_salt('bf')), trim(coalesce(p_name, '')), left(trim(coalesce(p_phone, '')), 30))
+  on conflict (username) do update set pass_hash = excluded.pass_hash, name = coalesce(nullif(excluded.name, ''), helpers.name),
+    phone = coalesce(nullif(excluded.phone, ''), helpers.phone), active = true;
+  delete from public.helper_sessions where helper_id = (select id from public.helpers where username = u);
+end $$;
+revoke execute on function public.admin_set_helper(text, text, text, text) from public, anon;
+grant execute on function public.admin_set_helper(text, text, text, text) to authenticated;
+
+create or replace function public.admin_update_helper(p_id uuid, p_name text, p_phone text, p_active boolean)
+returns void language plpgsql volatile security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not_admin'; end if;
+  update public.helpers set name = left(trim(coalesce(p_name, '')), 60), phone = left(trim(coalesce(p_phone, '')), 30), active = p_active where id = p_id;
+  if not p_active then
+    delete from public.helper_sessions where helper_id = p_id;
+    update public.help_requests set status = 'open', helper_id = null where helper_id = p_id and status = 'confirmed' and day >= current_date;
+  end if;
+end $$;
+revoke execute on function public.admin_update_helper(uuid, text, text, boolean) from public, anon;
+grant execute on function public.admin_update_helper(uuid, text, text, boolean) to authenticated;
+
+create or replace function public.admin_delete_helper(p_id uuid)
+returns void language plpgsql volatile security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not_admin'; end if;
+  update public.help_requests set status = 'open', helper_id = null where helper_id = p_id and status = 'confirmed' and day >= current_date;
+  delete from public.helpers where id = p_id;
+end $$;
+revoke execute on function public.admin_delete_helper(uuid) from public, anon;
+grant execute on function public.admin_delete_helper(uuid) to authenticated;
+
+create or replace function public.admin_helper_overview()
+returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not_admin'; end if;
+  return json_build_object(
+    'helpers', coalesce((select json_agg(json_build_object('id', h.id, 'username', h.username, 'name', coalesce(nullif(h.name, ''), h.username), 'phone', h.phone,
+        'active', h.active, 'last_login', h.last_login_at, 'created', h.created_at,
+        'helped', (select count(*) from public.help_requests r where r.helper_id = h.id and r.status = 'confirmed' and r.day < current_date),
+        'upcoming', coalesce((select json_agg(r.day order by r.day) from public.help_requests r where r.helper_id = h.id and r.status = 'confirmed' and r.day >= current_date), '[]'),
+        'free', coalesce((select json_agg(a.day order by a.day) from public.helper_availability a where a.helper_id = h.id and a.day >= current_date), '[]')
+      ) order by h.active desc, h.username) from public.helpers h), '[]'),
+    'available', coalesce((select json_agg(json_build_object('day', a.day, 'name', coalesce(nullif(h.name, ''), h.username)) order by a.day)
+      from public.helper_availability a join public.helpers h on h.id = a.helper_id where a.day >= current_date and h.active), '[]'),
+    'requests', coalesce((select json_agg(json_build_object('id', r.id, 'day', r.day, 'note', r.note, 'status', r.status,
+      'helper', (select coalesce(nullif(name, ''), username) from public.helpers where id = r.helper_id),
+      'jobs', (select count(*) from public.bookings b where b.slot_date = r.day and b.status = 'approved')) order by r.day)
+      from public.help_requests r where r.day >= current_date and r.status <> 'cancelled'), '[]'),
+    'past', coalesce((select json_agg(json_build_object('day', r.day, 'helper', (select coalesce(nullif(name, ''), username) from public.helpers where id = r.helper_id)) order by r.day desc)
+      from public.help_requests r where r.status = 'confirmed' and r.day < current_date and r.day >= current_date - 60), '[]'));
+end $$;
+revoke execute on function public.admin_helper_overview() from public, anon;
+grant execute on function public.admin_helper_overview() to authenticated;

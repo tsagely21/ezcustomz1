@@ -20,13 +20,14 @@ EZ CUSTOMZ (ezcustomz.co): marketing + quote/booking site for a custom car inter
 | Deposit / terms pages | `pay.html` (`?t=<token>`), `terms.html` | backend.md > Deposits |
 | Star preview | `stars.html` (canvas headliner; star count, vehicle, color/two tone, shooting stars, twinkle; state in URL). Package prices copied from `#pkg`, recommended counts from `R`: change together. "Build my quote" opens `/?stars=N&tt=1&ss=1#quote`, prefilled by the last block in `index.html` | |
 | Refund & return policy | `refund.html` (static, no DB; deposits/completed work final, faulty supplied parts replaced). URL is set in Stripe's checkout store policies; linked in every footer | |
-| Helper calendar | `helper.html` (`noindex`; own username/password login, not Supabase Auth; helper marks free days, takes days the admin asked for, sees that day's jobs without contact info/prices). Admin side: Calendar > "Tap a day: ask a helper" + Helpers section | backend.md > Helpers |
+| Helper calendar | `helper.html` (`noindex`; own username/password login, not Supabase Auth; helper marks free days, takes days the admin asked for, sees that day's jobs without contact info/prices). Admin side: Shop > Helpers tab (`loadHelp`) + Calendar "Tap a day: ask a helper" | backend.md > Helpers |
 | SMS helper for the bot | `text.html` (`noindex`) | backend.md > Telegram |
 | Media | `images/gallery/*.webp`, `images/hero/*`, `assets/` (icons, logo, og-image) | |
 
 ## Conventions / gotchas
 
 - Dense, minified-style vanilla JS (`$ = getElementById`, terse names). Match it; no frameworks, no dependencies.
+- Every page sets `html{background:#000}` (admin: `var(--bg)`) so overscroll never shows white, and `body{overflow-x:clip}` so nothing scrolls sideways.
 - Dark pages use a black header (`#000`) that the hero fades into; keep section joins the same color on both sides (no glow starting at an edge).
 - Background animations: keep them cheap (small composited elements, capped fps, skip on reduced motion). Full-screen animated canvas/SVG under the blurred glass cards caused visible lag.
 - Dates are `YYYY-MM-DD` strings via `iso()` / `isoD()`; display parsing uses `T12:00:00` to avoid timezone shifts.

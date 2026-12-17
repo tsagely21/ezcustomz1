@@ -17,7 +17,8 @@ Supabase project `umvdxjnhzehcoujrishh`. Base tables, `bookings` RPCs and `is_ad
 ## Helpers — `helpers.sql`, `helper.html`
 - Tables `helpers` (bcrypt `pass_hash`), `helper_sessions` (sha256 of a random token; 30 days; token in `localStorage.ezhelp`), `helper_login_tries` (8 bad tries per username / 15 min -> `too_many_tries`), `helper_availability`, `help_requests` (`open`/`confirmed`/`cancelled`, one live per day).
 - Helper RPCs (anon, token checked by `helper_from_token`): `helper_login`, `helper_logout`, `helper_get` (free days, open requests, own confirmed days + approved jobs: first name, service, drop-off, quote lines minus contact/price/estimate lines), `helper_set_available`, `helper_answer` (accept = first helper wins; drop = reopens).
-- Admin RPCs: `admin_set_helper(user,pass,name)` (add or reset; logs them out), `admin_helper_overview()`, `admin_request_help(day,note)`, `admin_cancel_help_request(id)`. Taking a request does not mark a help day (two-job capacity); the owner still does that.
+- `helpers.phone`, `last_login_at` (set by a trigger on new sessions).
+- Admin RPCs: `admin_set_helper(user,pass,name,phone)` (add or reset; logs them out), `admin_update_helper(id,name,phone,active)` (turning off logs out + reopens their days), `admin_delete_helper(id)`, `admin_helper_overview()` (helpers with helped/upcoming/free, requests with job count, last 60 days), `admin_request_help(day,note)`, `admin_cancel_help_request(id)`. Taking a request does not mark a help day (two-job capacity); the owner still does that.
 - Logins: `mike`. Never put passwords in the repo.
 
 ## Deposits (Stripe) — `deposits.sql`, `supabase/STRIPE_SETUP.md`
