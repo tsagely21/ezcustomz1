@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Helper Calendar | EZ CUSTOMZ</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#120d22;--fill:rgba(255,255,255,.06);--line:rgba(255,255,255,.13);--ink:#f6f3ff;--mute:#b3a9c9;--vio:#a46af0;--ok:#4fd1a5;--amb:#f2b84b;--err:#ff8a8a}
+html{background:#000}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#1c1236 0,#000 70%) fixed;color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;min-height:100vh;padding:18px 14px 40px}
+main{max-width:620px;margin:0 auto}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:26px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 12px}
+button,input{font:inherit;color:inherit}
+button{background:var(--fill);border:1px solid var(--line);border-radius:11px;padding:10px 14px;cursor:pointer;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.pri{background:var(--vio);border-color:transparent;color:#fff}.okb{background:var(--ok);border-color:transparent;color:#06140f}
+input{width:100%;background:var(--fill);border:1px solid var(--line);border-radius:11px;padding:12px;margin:4px 0 12px}
+label{font-size:14px;color:var(--mute)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.mute{color:var(--mute);font-size:14px;margin:0}.msg{color:var(--err);min-height:1.5em;margin:6px 0 0;font-size:14px}
+#login{max-width:380px;margin:12vh auto 0}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.mh button{width:44px;padding:8px 0}
+.og{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.og>span{text-align:center;font-size:12px;color:var(--mute)}
+.d{aspect-ratio:1;padding:0;position:relative;border-radius:11px;font-weight:580;min-width:0}.d:disabled{opacity:.28}
+.d.av{background:rgba(79,209,165,.2);border-color:var(--ok)}
+.d.rq{box-shadow:inset 0 0 0 2px var(--amb)}
+.d.cf{background:var(--vio);border-color:transparent;color:#fff}
+.d.rq::after,.d.cf::after{content:'';position:absolute;bottom:12%;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--amb)}.d.cf::after{background:#fff}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:12px 0 0}.leg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.when{font-weight:700;font-size:17px}.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(242,184,75,.16);color:var(--amb)}.tag.cf{background:rgba(164,106,240,.2);color:#cdb0ff}
+.job{border-top:1px solid var(--line);padding:12px 0 0;margin:12px 0 0}.job b{font-size:16px}
+.job pre{white-space:pre-wrap;font:14px/1.5 inherit;font-family:inherit;color:var(--mute);margin:6px 0 0}
+.acts{display:flex;gap:8px;margin-top:12px}.acts button{flex:1}
+.empty{color:var(--mute);font-size:14px;padding:4px 2px}
+</style>
+</head>
+<body>
+<main>
+  <form class="card" id="login" hidden>
+    <h1>Helper login</h1>
+    <p class="mute" style="margin-bottom:14px">EZ CUSTOMZ</p>
+    <label>Username<input id="lu" autocomplete="username" autocapitalize="none" required></label>
+    <label>Password<input id="lp" type="password" autocomplete="current-password" required></label>
+    <button class="pri" style="width:100%">Log in</button>
+    <p class="msg" id="lm"></p>
+  </form>
+  <div id="app" hidden>
+    <div class="top"><h1 id="hi">Hi</h1><button type="button" id="out">Log out</button></div>
+    <p class="msg" id="am"></p>
+    <h2 style="margin-top:6px">Your jobs</h2>
+    <div id="mine"></div>
+    <h2>Help needed</h2>
+    <div id="open"></div>
+    <h2>Days you can help</h2>
+    <div class="card">
+      <p class="mute" style="margin-bottom:12px">Tap a day to mark it. Tap again to clear it.</p>
+      <div class="mh"><button type="button" id="mp" aria-label="Previous month">&lsaquo;</button><b id="mt" aria-live="polite"></b><button type="button" id="mx" aria-label="Next month">&rsaquo;</button></div>
+      <div class="og" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+      <div class="og" id="cal"></div>
+      <div class="leg"><span><i style="background:rgba(79,209,165,.35);border:1px solid var(--ok)"></i>You're free</span><span><i style="border:2px solid var(--amb)"></i>Help needed</span><span><i style="background:var(--vio)"></i>You're helping</span></div>
+    </div>
+  </div>
+</main>
+<script>
+const SUPABASE_URL='https://umvdxjnhzehcoujrishh.supabase.co',SUPABASE_ANON_KEY='sb_publishable_bs-39zXRYYVOHmCJeV7mvg_armUMvNH';
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmtD=k=>new Date(k+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+const fmtT=t=>{if(!t)return'';const [h,m]=t.split(':');return new Date(2000,0,1,+h,+m).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
+const ERR={bad_login:'Wrong username or password.',too_many_tries:'Too many tries. Wait 15 minutes and try again.',request_gone:'Someone already took that day, or it was cancelled.',bad_day:'That day can\'t be changed.'};
+let tok=localStorage.getItem('ezhelp')||'',D=null,cy=new Date().getFullYear(),cm=new Date().getMonth(),busy=false;
+async function rpc(n,b){const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});
+  const t=await r.text(),j=t?JSON.parse(t):null;if(!r.ok){const m=(j&&j.message)||'Something went wrong.';if(m==='bad_session'){logout();throw Error('')}throw Error(ERR[m]||m)}return j}
+function logout(){if(tok)rpc('helper_logout',{p_token:tok}).catch(()=>{});tok='';localStorage.removeItem('ezhelp');D=null;$('app').hidden=true;$('login').hidden=false}
+$('login').onsubmit=async e=>{e.preventDefault();$('lm').textContent='';const b=e.target.querySelector('button');b.disabled=true;
+  try{const r=await rpc('helper_login',{p_username:$('lu').value,p_password:$('lp').value});tok=r.token;localStorage.setItem('ezhelp',tok);$('lp').value='';await load()}
+  catch(x){$('lm').textContent=x.message}b.disabled=false};
+$('out').onclick=logout;
+async function load(){try{D=await rpc('helper_get',{p_token:tok})}catch(x){if(x.message)$('am').textContent=x.message;return}
+  $('login').hidden=true;$('app').hidden=false;$('hi').textContent='Hi '+D.name;draw()}
+function draw(){
+  const mine=D.requests.filter(r=>r.mine),open=D.requests.filter(r=>r.status==='open');
+  $('mine').innerHTML=mine.length?mine.map(r=>`<div class="card"><div class="top"><span class="when">${esc(fmtD(r.day))}</span><span class="tag cf">You're helping</span></div>
+    ${r.note?`<p class="mute">${esc(r.note)}</p>`:''}
+    ${r.jobs.length?r.jobs.map(j=>`<div class="job"><b>${esc(j.service)}</b>${j.first?` <span class="mute">for ${esc(j.first)}</span>`:''}${j.dropoff?`<div class="mute">Drop-off ${esc(fmtT(j.dropoff))}</div>`:''}${j.details?`<pre>${esc(j.details)}</pre>`:''}</div>`).join(''):'<p class="mute">Job details show here once the job is confirmed.</p>'}
+    <div class="acts"><button type="button" data-a="${r.id}" data-on="0">Can't make it</button></div></div>`).join(''):'<div class="empty">No jobs yet.</div>';
+  $('open').innerHTML=open.length?open.map(r=>`<div class="card"><div class="top"><span class="when">${esc(fmtD(r.day))}</span><span class="tag">Needs help</span></div>
+    ${r.note?`<p class="mute">${esc(r.note)}</p>`:''}<div class="acts"><button type="button" class="okb" data-a="${r.id}" data-on="1">I can help</button></div></div>`).join(''):'<div class="empty">Nothing right now.</div>';
+  const av=new Set(D.available),rq=new Set(open.map(r=>r.day)),cf=new Set(mine.map(r=>r.day)),today=iso(new Date()),now=new Date();
+  $('mt').textContent=new Date(cy,cm,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  let h='<span></span>'.repeat(new Date(cy,cm,1).getDay());
+  for(let d=1,n=new Date(cy,cm+1,0).getDate();d<=n;d++){const k=iso(new Date(cy,cm,d)),a=av.has(k),c=cf.has(k);
+    h+=`<button type="button" class="d${a?' av':''}${rq.has(k)?' rq':''}${c?' cf':''}" data-k="${k}" ${k<today?'disabled':''}aria-pressed="${a}" aria-label="${esc(fmtD(k))}${a?', you\'re free':''}${rq.has(k)?', help needed':''}${c?', you\'re helping':''}">${d}</button>`}
+  $('cal').innerHTML=h;$('mp').disabled=cy===now.getFullYear()&&cm===now.getMonth();
+}
+async function act(fn,b){if(busy)return;busy=true;$('am').textContent='';try{await rpc(fn,{p_token:tok,...b});await load()}catch(x){if(x.message)$('am').textContent=x.message}busy=false}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;
+  if(a.dataset.on==='0'&&!confirm('Let them know you can\'t make it? The day goes back to "Help needed".'))return;
+  act('helper_answer',{p_id:a.dataset.a,p_accept:a.dataset.on==='1'})});
+$('cal').onclick=e=>{const b=e.target.closest('.d');if(!b||b.disabled)return;const k=b.dataset.k;
+  if(b.classList.contains('cf')){const c=[...document.querySelectorAll('#mine .when')].find(w=>w.textContent===fmtD(k));if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return}
+  act('helper_set_available',{p_day:k,p_on:!D.available.includes(k)})};
+$('mp').onclick=()=>{if(--cm<0){cm=11;cy--}draw()};$('mx').onclick=()=>{if(++cm>11){cm=0;cy++}draw()};
+if(tok)load().then(()=>{if(!D){$('login').hidden=false;$('lm').textContent=$('am').textContent}});else $('login').hidden=false;
+</script>
+</body>
+</html>

@@ -37,7 +37,8 @@ pre{white-space:pre-wrap;background:var(--fill);border:1px solid var(--line);bor
 .od.off{background:none;color:var(--mute);text-decoration:line-through;opacity:.6}
 .od.bk::after,.od.hl::after{content:'';position:absolute;bottom:12%;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--s1)}.od.hl::after{background:var(--s2)}.od.bk2::after{margin-left:-8px;box-shadow:9px 0 0 var(--s1)}
 .od.hp{box-shadow:inset 0 0 0 2px var(--amb)}.od.hp::before{content:'Help';position:absolute;top:7%;right:9%;font-size:9px;font-weight:650;color:var(--amb);display:inline-block}
-.omode{display:flex;gap:6px;margin:0 0 12px}.omode button{flex:1;font-size:14px;padding:8px 10px;color:var(--mute)}.omode button[aria-pressed=true]{background:var(--pick);color:var(--ink);border-color:transparent}
+.od.fr{background:rgba(79,209,165,.16)}.od.rq{outline:2px dashed var(--s2);outline-offset:-5px}.od.hc{outline:2px solid var(--ok);outline-offset:-5px}
+.omode{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.omode button{flex:1;font-size:14px;padding:8px 10px;color:var(--mute)}.omode button[aria-pressed=true]{background:var(--pick);color:var(--ink);border-color:transparent}
 .rr{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.rr label{flex:1;min-width:140px;display:grid;gap:4px;color:var(--mute);font-size:14px}
 .full{width:100%;margin:0 0 10px}
 .tabs.sub{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--fill);border:1px solid var(--line);margin:0 0 14px;max-width:100%;overflow-x:auto}.tabs.sub button{border:0;background:none;color:var(--mute);padding:5px 14px;font-size:14px;white-space:nowrap}.tabs.sub button[aria-selected=true]{background:var(--pick);color:var(--ink)}
@@ -183,8 +184,8 @@ main{min-width:0}.rail{position:sticky;top:18px;align-self:start;border-radius:2
       <p class="note">Your jobs, held days and days off in one place. Tap a day to take it off: it greys out on the quote page so customers can't request it. Tap a crossed-out day to open it back up. Switch to <b>Help coming</b> to mark days when someone is coming to help: those days can take two jobs instead of one.</p>
       <div class="tiles" id="ost"></div>
       <div class="card">
-        <div class="omode" id="omode" role="group" aria-label="What tapping a day does"><button type="button" data-mo="off" aria-pressed="true">Tap a day: day off</button><button type="button" data-mo="hp" aria-pressed="false">Tap a day: help coming</button></div>
-        <div class="leg" style="margin-bottom:10px"><span><i style="background:var(--s1)"></i>Confirmed job (two dots = two jobs)</span><span><i style="background:var(--s2)"></i>Held for a deposit</span><span><i style="border:2px solid var(--amb)"></i>Help coming: room for 2 jobs</span><span style="text-decoration:line-through">Day off</span></div>
+        <div class="omode" id="omode" role="group" aria-label="What tapping a day does"><button type="button" data-mo="off" aria-pressed="true">Tap a day: day off</button><button type="button" data-mo="hp" aria-pressed="false">Tap a day: help coming</button><button type="button" data-mo="rq" aria-pressed="false">Tap a day: ask a helper</button></div>
+        <div class="leg" style="margin-bottom:10px"><span><i style="background:var(--s1)"></i>Confirmed job (two dots = two jobs)</span><span><i style="background:var(--s2)"></i>Held for a deposit</span><span><i style="border:2px solid var(--amb)"></i>Help coming: room for 2 jobs</span><span style="text-decoration:line-through">Day off</span><span id="hleg" hidden><i style="background:rgba(79,209,165,.35)"></i>Helper free <i style="outline:2px dashed var(--s2);outline-offset:-2px;margin-left:8px"></i>Help asked <i style="outline:2px solid var(--ok);outline-offset:-2px;margin-left:8px"></i>Helper confirmed</span></div>
         <div class="mh"><button type="button" id="op" aria-label="Previous month">&lsaquo;</button><b id="om" aria-live="polite"></b><button type="button" id="ox" aria-label="Next month">&rsaquo;</button></div>
         <div class="og" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
         <div class="og" id="od"></div>
@@ -201,6 +202,14 @@ main{min-width:0}.rail{position:sticky;top:18px;align-self:start;border-radius:2
       <div id="ol"></div>
       <h2>Upcoming help days</h2>
       <div id="ohl"></div>
+      <h2>Helpers</h2>
+      <p class="note">Helpers log in at <a href="/helper.html" target="_blank" rel="noopener">ezcustomz.co/helper.html</a>, mark the days they're free and take the days you ask for. Once one takes a day, they see that day's confirmed jobs (first name, vehicle, work; no phone, email or prices).</p>
+      <div id="ohr"></div>
+      <form class="card" id="hf" hidden>
+        <b>Add a helper or reset a password</b>
+        <div class="rr"><label>Username<input id="hu" required maxlength="40" autocapitalize="none"></label><label>Password<input id="hpw" required minlength="6" maxlength="72"></label><label>Name (optional)<input id="hn" maxlength="60"></label></div>
+        <button class="primary">Save login</button>
+      </form>
     </div>
   </section>
 </main>
@@ -214,7 +223,7 @@ const FORMSUBMIT='https://formsubmit.co/ajax/hunteraucoin12@gmail.com'; // same 
 /* ============================================================================================================================== */
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let token=sessionStorage.getItem('ezt')||'';
-const ERR={has_deposit:'This booking has a paid deposit, so it can only go back to Confirmed.',not_closed:'This booking is not cancelled or declined. Refreshing.',slot_taken:'That day is already full (one job, or two on a help day).',not_pending:'This booking was already handled. Refreshing.',not_approved:'That booking is no longer confirmed. Refreshing.',not_admin:'This account is not set up as an admin.',not_found:'Booking not found.',bad_range:'"To" date is before "From" date.',range_too_long:'Pick a range of a year or less.',
+const ERR={already_asked:'You already asked for help that day.',short_password:'Use a password of at least 6 characters.',bad_day:'Pick today or a later day.',has_deposit:'This booking has a paid deposit, so it can only go back to Confirmed.',not_closed:'This booking is not cancelled or declined. Refreshing.',slot_taken:'That day is already full (one job, or two on a help day).',not_pending:'This booking was already handled. Refreshing.',not_approved:'That booking is no longer confirmed. Refreshing.',not_admin:'This account is not set up as an admin.',not_found:'Booking not found.',bad_range:'"To" date is before "From" date.',range_too_long:'Pick a range of a year or less.',
   slot_held:'That day is held for another customer who has a deposit link. Release their hold first (Awaiting deposit tab).',day_blocked:'That day is marked as a day off. Remove it in Calendar first.',day_has_two:'That day already has two jobs (confirmed or held). Move or cancel one before taking help off.',
   bad_estimate:'Enter an estimated total between $1 and $100,000.',bad_deposit:'The deposit must be at least $1 and no more than the estimated total.',bad_hold:'Pick how long to hold the day.',invalid_date:'Pick a date after today.',
   bad_item:'Type what the item is.',bad_qty:'"How many" has to be 1 to 99.',
@@ -508,12 +517,12 @@ $('todo').onclick=async e=>{const m=e.target.closest('[data-m]'),d=e.target.clos
 
 /* days off */
 const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-let offRows=[],apprDays=new Set(),heldDays=new Set(),dayRows=[],hpDays=new Set(),apprN={},oMode='off',hpOK=false,ovy=new Date().getFullYear(),ovm=new Date().getMonth(),busy=false;
+let offRows=[],apprDays=new Set(),heldDays=new Set(),dayRows=[],hpDays=new Set(),HO=null,apprN={},oMode='off',hpOK=false,ovy=new Date().getFullYear(),ovm=new Date().getMonth(),busy=false;
 const rpc=(n,b={})=>api('/rest/v1/rpc/'+n,{method:'POST',body:JSON.stringify(b)});
 async function loadOff(){
   $('am').textContent='';
-  try{const [o,b,hd]=await Promise.all([rpc('admin_list_blocked_days'),api('/rest/v1/bookings?or=(status.eq.approved,and(status.eq.pending,pay_status.eq.awaiting))&select=id,slot_date,name,service,selections,status,pay_status,hold_until,deposit_cents,deposit_paid_cents,refunded_cents&order=slot_date.asc'),rpc('admin_list_help_days').catch(()=>null)]);
-    hpOK=!!hd;hpDays=new Set((hd||[]).map(r=>r.day));apprN={};b.forEach(x=>{if(x.status==='approved')apprN[x.slot_date]=(apprN[x.slot_date]||0)+1});
+  try{const [o,b,hd,ho]=await Promise.all([rpc('admin_list_blocked_days'),api('/rest/v1/bookings?or=(status.eq.approved,and(status.eq.pending,pay_status.eq.awaiting))&select=id,slot_date,name,service,selections,status,pay_status,hold_until,deposit_cents,deposit_paid_cents,refunded_cents&order=slot_date.asc'),rpc('admin_list_help_days').catch(()=>null),rpc('admin_helper_overview').catch(()=>null)]);
+    HO=ho;hpOK=!!hd;hpDays=new Set((hd||[]).map(r=>r.day));apprN={};b.forEach(x=>{if(x.status==='approved')apprN[x.slot_date]=(apprN[x.slot_date]||0)+1});
     offRows=o||[];dayRows=b.filter(x=>x.status==='approved'||held(x));apprDays=new Set(b.filter(x=>x.status==='approved').map(x=>x.slot_date));heldDays=new Set(b.filter(held).map(x=>x.slot_date))}
   catch(x){$('am').textContent=/could not find the function/i.test(x.message)?'The calendar isn\'t set up yet. Run supabase/days_off.sql in the Supabase SQL Editor.':x.message}
   drawOff();
@@ -522,8 +531,8 @@ function drawOff(){
   const s=new Set(offRows.map(r=>r.day)),today=isoD(new Date()),now=new Date();
   $('om').textContent=new Date(ovy,ovm,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
   let h='<span></span>'.repeat(new Date(ovy,ovm,1).getDay());
-  for(let d=1,n=new Date(ovy,ovm+1,0).getDate();d<=n;d++){const k=isoD(new Date(ovy,ovm,d)),off=s.has(k),bk=apprDays.has(k),hl=!bk&&heldDays.has(k),hp=hpDays.has(k),two=apprN[k]>1;
-    h+=`<button type="button" class="od${off?' off':''}${bk?' bk':''}${two?' bk2':''}${hl?' hl':''}${hp?' hp':''}" data-k="${k}" ${k<today?'disabled':''} aria-pressed="${oMode==='hp'?hp:off}" aria-label="${esc(fmtD(k))}${off?', day off':''}${hp?', help coming':''}${bk?(two?', two confirmed jobs':', confirmed booking'):''}${hl?', held for a deposit':''}">${d}</button>`}
+  for(let d=1,n=new Date(ovy,ovm+1,0).getDate();d<=n;d++){const k=isoD(new Date(ovy,ovm,d)),off=s.has(k),bk=apprDays.has(k),hl=!bk&&heldDays.has(k),hp=hpDays.has(k),two=apprN[k]>1,hr=hReq(k),fr=HO&&HO.available.some(a=>a.day===k);
+    h+=`<button type="button" class="od${off?' off':''}${bk?' bk':''}${two?' bk2':''}${hl?' hl':''}${hp?' hp':''}${fr?' fr':''}${hr?(hr.status==='confirmed'?' hc':' rq'):''}" data-k="${k}" ${k<today?'disabled':''} aria-pressed="${oMode==='hp'?hp:off}" aria-label="${esc(fmtD(k))}${off?', day off':''}${hp?', help coming':''}${bk?(two?', two confirmed jobs':', confirmed booking'):''}${hl?', held for a deposit':''}${fr?', helper free':''}${hr?(hr.status==='confirmed'?', '+hr.helper+' is helping':', help asked'):''}">${d}</button>`}
   $('od').innerHTML=h;
   const mk=isoD(new Date(ovy,ovm,1)).slice(0,7),mr=dayRows.filter(r=>r.slot_date.startsWith(mk));
   $('obk').innerHTML=mr.length?mr.map(r=>{const [tc,tt]=tagOf(r),v=veh(r);return `<div class="card"><div class="top"><div class="when">${esc(fmtD(r.slot_date))}</div><span class="tag ${tc}">${esc(tt)}</span></div>
@@ -539,8 +548,20 @@ function drawOff(){
   const hu=[...hpDays].filter(k=>k>=today).sort();
   $('ohl').innerHTML=hu.length?hu.map(k=>`<div class="card orow"><div class="when">${esc(fmtD(k))} <span class="tag approved">${apprN[k]||0} of 2 jobs</span></div><button class="dec" data-hu="${k}">Remove help</button></div>`).join('')
     :`<div class="empty">${hpOK?'No help days marked. Switch to "Tap a day: help coming" above, or tick "We\'ll have help" on a request.':'Help days aren\'t set up yet. Run supabase/help_days.sql in the Supabase SQL Editor.'}</div>`;
+  drawHelp();
   document.querySelectorAll('#omode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mo===oMode));
 }
+const hReq=k=>HO&&HO.requests.find(r=>r.day===k);
+function drawHelp(){$('hleg').hidden=$('hf').hidden=!HO;document.querySelector('#omode [data-mo=rq]').hidden=!HO;
+  if(!HO){$('ohr').innerHTML='<div class="empty">Helpers aren\'t set up yet. Run supabase/helpers.sql in the Supabase SQL Editor.</div>';return}
+  const fr={};HO.available.forEach(a=>(fr[a.day]=fr[a.day]||[]).push(a.name));
+  const rq=HO.requests.map(r=>`<div class="card orow"><div class="when">${esc(fmtD(r.day))} <span class="tag ${r.status==='confirmed'?'approved':'pending'}">${r.status==='confirmed'?esc(r.helper)+' is coming':'Waiting for a helper'}</span></div>${r.note?`<span class="note" style="margin:0">${esc(r.note)}</span>`:''}${r.status!=='confirmed'&&fr[r.day]?`<span class="note" style="margin:0">Free: ${esc(fr[r.day].join(', '))}</span>`:''}<button class="dec" data-hx="${r.id}">Cancel request</button></div>`).join('');
+  const fd=Object.keys(fr).filter(k=>!hReq(k)).sort();
+  $('ohr').innerHTML=(rq||'<div class="empty">No help asked for. Switch to "Tap a day: ask a helper" above.</div>')
+    +(fd.length?`<div class="card"><b>Helpers free</b>${fd.map(k=>`<div class="note" style="margin:6px 0 0">${esc(fmtD(k))}: ${esc(fr[k].join(', '))}</div>`).join('')}</div>`:'')
+    +`<p class="note">Logins: ${HO.helpers.length?HO.helpers.map(h=>esc(h.username)).join(', '):'none yet'}</p>`}
+$('ohr').onclick=e=>{const b=e.target.closest('[data-hx]');if(b&&confirm('Cancel this help request? It disappears from the helper page.'))offDo('admin_cancel_help_request',{p_id:b.dataset.hx})};
+$('hf').onsubmit=async e=>{e.preventDefault();await offDo('admin_set_helper',{p_username:$('hu').value,p_password:$('hpw').value,p_name:$('hn').value});if(!$('am').textContent){$('hu').value=$('hpw').value=$('hn').value='';$('am').textContent='Helper login saved.'}};
 async function offDo(fn,b){if(busy)return;busy=true;$('am').textContent='';let err='';
   try{await rpc(fn,b)}catch(x){err=fn==='admin_set_help_day'&&/could not find the function/i.test(x.message)?'Help days aren\'t set up yet. Run supabase/help_days.sql in the Supabase SQL Editor.':x.message}
   busy=false;await loadOff();if(err)$('am').textContent=err}
@@ -550,6 +571,8 @@ $('omode').onclick=e=>{const b=e.target.closest('[data-mo]');if(!b)return;oMode=
 $('ohl').onclick=e=>{const b=e.target.closest('[data-hu]');if(b)offDo('admin_set_help_day',{p_day:b.dataset.hu,p_on:false})};
 $('od').onclick=e=>{const b=e.target.closest('.od');if(!b||b.disabled)return;const k=b.dataset.k;
   if(oMode==='hp')return offDo('admin_set_help_day',{p_day:k,p_on:!hpDays.has(k)});
+  if(oMode==='rq'){const r=hReq(k);if(r){if(confirm('Cancel the help request for '+fmtD(k)+'?'))offDo('admin_cancel_help_request',{p_id:r.id});return}
+    const n=prompt('Ask a helper for '+fmtD(k)+'. Note for them (optional, e.g. time to show up):','');if(n!==null)offDo('admin_request_help',{p_day:k,p_note:n});return}
   if(b.classList.contains('off'))return offDo('unblock_day',{p_day:k});
   if(apprDays.has(k)&&!confirm('There is a confirmed booking on this day. Take it off anyway? The booking stays; cancel it from Confirmed if needed.'))return;
   offDo('block_days',{p_from:k,p_to:k,p_note:''})};

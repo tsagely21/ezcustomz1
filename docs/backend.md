@@ -14,6 +14,12 @@ Supabase project `umvdxjnhzehcoujrishh`. Base tables, `bookings` RPCs and `is_ad
 - Help days (`help_days.sql`): `help_days` table; `day_cap(day)` = 2 on a help day, else 1. `day_taken` (regular) = confirmed jobs >= cap; `day_held` = a hold exists and holds + confirmed >= cap. Each confirmed regular job gets `bookings.slot` 1 or 2 (`assign_slot` trigger); unique index `bookings_one_per_slot (slot_date, slot)` replaced `bookings_one_approved_per_day`. `get_taken_days` / `get_held_days` return only full days, so the quote page needs no change; `get_squeeze_days` skips days with room. Admin: `admin_list_help_days()`, `admin_set_help_day(p_day,p_on)` (refuses `day_has_two` while 2 jobs/holds are on it; renumbers the remaining job to slot 1).
 - Cancelling an approved booking copies the day into `blocked_days` (owner releases it in Days off).
 
+## Helpers — `helpers.sql`, `helper.html`
+- Tables `helpers` (bcrypt `pass_hash`), `helper_sessions` (sha256 of a random token; 30 days; token in `localStorage.ezhelp`), `helper_login_tries` (8 bad tries per username / 15 min -> `too_many_tries`), `helper_availability`, `help_requests` (`open`/`confirmed`/`cancelled`, one live per day).
+- Helper RPCs (anon, token checked by `helper_from_token`): `helper_login`, `helper_logout`, `helper_get` (free days, open requests, own confirmed days + approved jobs: first name, service, drop-off, quote lines minus contact/price/estimate lines), `helper_set_available`, `helper_answer` (accept = first helper wins; drop = reopens).
+- Admin RPCs: `admin_set_helper(user,pass,name)` (add or reset; logs them out), `admin_helper_overview()`, `admin_request_help(day,note)`, `admin_cancel_help_request(id)`. Taking a request does not mark a help day (two-job capacity); the owner still does that.
+- Logins: `mike`. Never put passwords in the repo.
+
 ## Deposits (Stripe) — `deposits.sql`, `supabase/STRIPE_SETUP.md`
 - Flow: request (`pending`/`pay_status=none`) -> `admin_send_deposit_link` sets `estimate_cents`, `deposit_cents`, `hold_until`, `pay_token` (`awaiting`, day held via `get_held_days`) -> `pay.html?t=<token>` (accept terms) -> Edge Function `create-checkout` -> Stripe -> `stripe-webhook` -> `deposit_mark_paid` (`approved`/`paid`). `pay.html&s=done` polls `get_deposit_request`; never trusts the redirect.
 - Owner reviews every quote before any deposit (instant pay-after-quote was tried and removed; don't re-add).
