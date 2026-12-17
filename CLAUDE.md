@@ -27,7 +27,7 @@ EZ CUSTOMZ (ezcustomz.co): marketing + quote/booking site for a custom car inter
 ## Conventions / gotchas
 
 - Dense, minified-style vanilla JS (`$ = getElementById`, terse names). Match it; no frameworks, no dependencies.
-- Every page sets `html{background:#000}` (admin: `var(--bg)`) so overscroll never shows white, and `body{overflow-x:clip}` so nothing scrolls sideways.
+- Public pages set `html{background:#000}` (overscroll never shows white) and `body{overflow-x:clip}` (no sideways scroll). Not admin: an html background hides its `body::before` sky (z-index:-1).
 - Dark pages use a black header (`#000`) that the hero fades into; keep section joins the same color on both sides (no glow starting at an edge).
 - Background animations: keep them cheap (small composited elements, capped fps, skip on reduced motion). Full-screen animated canvas/SVG under the blurred glass cards caused visible lag.
 - Dates are `YYYY-MM-DD` strings via `iso()` / `isoD()`; display parsing uses `T12:00:00` to avoid timezone shifts.
