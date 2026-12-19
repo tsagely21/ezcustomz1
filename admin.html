@@ -28,7 +28,7 @@ button{cursor:pointer;font-weight:580;border-radius:999px;padding:8px 15px}butto
 .tag.approved{color:var(--ok);border-color:var(--ok)}.tag.declined,.tag.cancelled{color:var(--err);border-color:var(--err)}
 dl{display:grid;grid-template-columns:minmax(90px,max-content) 1fr;gap:4px 12px;margin:12px 0}dt{color:var(--mute)}dd{margin:0;word-break:break-word;white-space:pre-line}
 pre{white-space:pre-wrap;background:var(--fill);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px;font:13px/1.5 ui-monospace,Menlo,monospace}
-.acts{display:flex;gap:8px;flex-wrap:wrap}.acts button{flex:1}#help .rr label{min-width:min(100%,230px)}#help .acts button,#help .acts a.btn{white-space:nowrap;flex:1 1 auto}#help input{min-width:0;width:100%}.acts a.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;padding:8px 15px;border-radius:999px;font-weight:580;background:var(--fill);border:1px solid var(--line);color:var(--ink);text-decoration:none;white-space:nowrap}.acc{background:var(--ok);border-color:transparent;color:var(--bg)}.dec{color:var(--err)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts button{flex:1}#help .rr label{min-width:min(100%,230px)}#help .acts button,#help .acts a.btn{white-space:nowrap;flex:1 1 auto}#help input{min-width:0;width:100%}.pw{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.pw.now span{color:var(--vio);font-weight:620}#help .pw input{width:120px;text-align:right}.pw.sum{border:0;font-weight:640;font-size:17px;padding-top:12px}.pw.yr{border:0;color:var(--mute);font-size:14px;padding:0}.acts a.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;padding:8px 15px;border-radius:999px;font-weight:580;background:var(--fill);border:1px solid var(--line);color:var(--ink);text-decoration:none;white-space:nowrap}.acc{background:var(--ok);border-color:transparent;color:var(--bg)}.dec{color:var(--err)}
 .cnl{color:var(--amb)}.note{color:var(--mute);font-size:14px;margin:0 0 12px;max-width:72ch;text-shadow:var(--ts)}.card .note{text-shadow:none}
 .msg{color:var(--err);margin:6px 0}.msg:empty{display:none}.nt{display:grid;gap:4px;font-size:14px;color:var(--mute);margin:0 0 8px}.nt textarea{font:15px/1.4 inherit;font-family:inherit;margin:0;background:var(--fill)}form:has(input[name=m]:not(:checked)) .nt{display:none}.msg.ok{color:var(--ok);font-weight:600}.chk{display:flex;gap:8px;align-items:center;margin:4px 0 8px;font-size:14px;color:var(--mute)}.box .chk input{width:auto}.empty{color:var(--mute);text-align:center;padding:36px 0;text-shadow:var(--ts)}.card .empty{padding:18px 0;text-shadow:none}
 .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.mh button{width:44px;padding:8px 0}
@@ -142,6 +142,10 @@ main{min-width:0}.rail{position:sticky;top:18px;align-self:start;border-radius:2
       </form>
       <h2>Help requests</h2>
       <div id="hrq"></div>
+      <div id="hpay" hidden><h2>Helper pay</h2>
+        <p class="note">Type what you're paying for each day. It saves by itself and adds up the week. The helper sees their own pay on their page. Clear a box to remove that day.</p>
+        <div class="mh"><button type="button" id="hwp" aria-label="Previous week">&lsaquo;</button><b id="hwt" aria-live="polite"></b><button type="button" id="hwx" aria-label="Next week">&rsaquo;</button></div>
+        <div id="hpl"></div></div>
       <h2>Your helpers</h2>
       <div id="hls"></div>
       <form class="card" id="hf"><b>Add a helper or reset a password</b>
@@ -235,7 +239,7 @@ const FORMSUBMIT='https://formsubmit.co/ajax/hunteraucoin12@gmail.com'; // same 
 /* ============================================================================================================================== */
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let token=sessionStorage.getItem('ezt')||'';
-const ERR={bad_username:'Usernames use letters, numbers, dots, dashes or underscores (2 to 40).',already_asked:'You already asked for help that day.',short_password:'Use a password of at least 6 characters.',bad_day:'Pick today or a later day.',has_deposit:'This booking has a paid deposit, so it can only go back to Confirmed.',not_closed:'This booking is not cancelled or declined. Refreshing.',slot_taken:'That day is already full (one job, or two on a help day).',not_pending:'This booking was already handled. Refreshing.',not_approved:'That booking is no longer confirmed. Refreshing.',not_admin:'This account is not set up as an admin.',not_found:'Booking not found.',bad_range:'"To" date is before "From" date.',range_too_long:'Pick a range of a year or less.',
+const ERR={bad_pay:'Enter an amount from $0 to $10,000.',has_pay:'This helper has pay saved, which you need for taxes. Use "Turn off" instead of Delete.',bad_username:'Usernames use letters, numbers, dots, dashes or underscores (2 to 40).',already_asked:'You already asked for help that day.',short_password:'Use a password of at least 6 characters.',bad_day:'Pick today or a later day.',has_deposit:'This booking has a paid deposit, so it can only go back to Confirmed.',not_closed:'This booking is not cancelled or declined. Refreshing.',slot_taken:'That day is already full (one job, or two on a help day).',not_pending:'This booking was already handled. Refreshing.',not_approved:'That booking is no longer confirmed. Refreshing.',not_admin:'This account is not set up as an admin.',not_found:'Booking not found.',bad_range:'"To" date is before "From" date.',range_too_long:'Pick a range of a year or less.',
   slot_held:'That day is held for another customer who has a deposit link. Release their hold first (Awaiting deposit tab).',day_blocked:'That day is marked as a day off. Remove it in Calendar first.',day_has_two:'That day already has two jobs (confirmed or held). Move or cancel one before taking help off.',
   bad_estimate:'Enter an estimated total between $1 and $100,000.',bad_deposit:'The deposit must be at least $1 and no more than the estimated total.',bad_hold:'Pick how long to hold the day.',invalid_date:'Pick a date after today.',
   bad_item:'Type what the item is.',bad_qty:'"How many" has to be 1 to 99.',
@@ -571,8 +575,26 @@ const ago=t=>{if(!t)return'never';const d=Math.floor((Date.now()-new Date(t))/86
 const shortD=k=>new Date(k+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 const telOf=p=>String(p||'').replace(/[^\d+]/g,'');
 async function helpCount(){try{const o=await rpc('admin_helper_overview');setCnt('help',o.requests.filter(r=>r.status==='open').length)}catch(_){}}
-async function loadHelp(){$('am').textContent='';try{HT=await rpc('admin_helper_overview')}catch(x){HT=null;$('am').textContent=/could not find the function/i.test(x.message)?HSETUP:x.message}drawHelpTab()}
-function drawHelpTab(){const o=HT;if(!o){$('hst').innerHTML=$('hrq').innerHTML=$('hls').innerHTML=$('hpast').innerHTML='';return}
+async function loadHelp(){$('am').textContent='';try{[HT,PY]=await Promise.all([rpc('admin_helper_overview'),rpc('admin_list_helper_pay').catch(()=>null)])}catch(x){HT=null;$('am').textContent=/could not find the function/i.test(x.message)?HSETUP:x.message}drawHelpTab()}
+/* helper pay: PY = every paid day [{helper,day,cents}]; null = helper_pay.sql not run yet, so the section stays hidden */
+let PY=null,pwk='';const payV=c=>(c/100).toFixed(c%100?2:0);
+const wkOf=(k,n=0)=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()-d.getDay()+n);return isoD(d)}; // nth day of k's week (Sunday first)
+const paySum=(h,f)=>usd(PY.reduce((t,p)=>p.helper===h&&f(p.day)?t+p.cents:t,0));
+function drawPaySum(h){const a=wkOf(pwk),z=wkOf(pwk,6),y=a.slice(0,4);$('pws-'+h).textContent=paySum(h,k=>k>=a&&k<=z);$('pwy-'+h).textContent=paySum(h,k=>k.startsWith(y))}
+function drawPay(){const td=isoD(new Date());pwk=pwk||td;$('hpay').hidden=!PY;if(!PY)return;
+  const ds=[0,1,2,3,4,5,6].map(n=>wkOf(pwk,n)),hs=HT.helpers.filter(h=>h.active||PY.some(p=>p.helper===h.id));
+  $('hwt').textContent=(ds.includes(td)?'This week: ':'')+[ds[0],ds[6]].map(k=>shortD(k).slice(5)).join(' to ');
+  $('hpl').innerHTML=hs.map(h=>`<div class="card"><div class="when">${esc(h.name)}</div>${ds.map(k=>{const p=PY.find(p=>p.helper===h.id&&p.day===k);return `<label class="pw${k===td?' now':''}"><span>${esc(shortD(k))}</span><input inputmode="decimal" autocomplete="off" placeholder="$0" data-ph="${h.id}" data-pd="${k}" value="${p?payV(p.cents):''}" aria-label="Pay for ${esc(h.name)}, ${esc(fmtD(k))}, in dollars"></label>`}).join('')}
+    <div class="pw sum"><span>Week total</span><span id="pws-${h.id}"></span></div><div class="pw yr"><span>${ds[0].slice(0,4)} total</span><span id="pwy-${h.id}"></span></div><p class="msg" id="pwm-${h.id}" role="status"></p></div>`).join('')||'<div class="empty">Add a helper below first.</div>';
+  hs.forEach(h=>drawPaySum(h.id))}
+$('hwp').onclick=()=>{pwk=wkOf(pwk,-7);drawPay()};$('hwx').onclick=()=>{pwk=wkOf(pwk,7);drawPay()};
+$('hpl').onchange=async e=>{const i=e.target,h=i.dataset.ph,k=i.dataset.pd;if(!h)return;const m=$('pwm-'+h),v=i.value.replace(/[$,\s]/g,''),old=PY.find(p=>p.helper===h&&p.day===k);
+  m.className='msg';m.textContent='';i.disabled=true;
+  try{if(v&&!/^(\d+\.?\d{0,2}|\.\d{1,2})$/.test(v))throw new Error(ERR.bad_pay);const c=v?cents(v):0;await rpc('admin_set_helper_pay',{p_helper:h,p_day:k,p_cents:c});
+    PY=PY.filter(p=>!(p.helper===h&&p.day===k));if(c)PY.push({helper:h,day:k,cents:c});i.value=c?payV(c):'';m.className='msg ok';m.textContent=shortD(k)+(c?' saved: '+usd(c):' cleared')}
+  catch(x){i.value=old?payV(old.cents):'';m.textContent=x.message+' '+shortD(k)+' was not changed.'}
+  i.disabled=false;if(i.isConnected)drawPaySum(h)};
+function drawHelpTab(){const o=HT;if(!o){$('hpay').hidden=true;$('hst').innerHTML=$('hrq').innerHTML=$('hls').innerHTML=$('hpast').innerHTML='';return}
   const open=o.requests.filter(r=>r.status==='open'),conf=o.requests.filter(r=>r.status!=='open'),act=o.helpers.filter(h=>h.active),fr={};
   o.available.forEach(a=>(fr[a.day]=fr[a.day]||[]).push(a.name));setCnt('help',open.length);
   $('hst').innerHTML=tiles([['Helpers',act.length,o.helpers.length>act.length?(o.helpers.length-act.length)+' turned off':'active'],['Waiting',open.length,'for a helper'],['Confirmed',conf.length,'upcoming days'],['Free days',Object.keys(fr).length,'marked by helpers']]);
@@ -584,7 +606,7 @@ function drawHelpTab(){const o=HT;if(!o){$('hst').innerHTML=$('hrq').innerHTML=$
     <dt>Coming</dt><dd>${h.upcoming.length?esc(h.upcoming.map(shortD).join(', ')):'none'}</dd><dt>Free</dt><dd>${h.free.length?esc(h.free.slice(0,8).map(shortD).join(', '))+(h.free.length>8?' +'+(h.free.length-8)+' more':''):'no days marked'}</dd></dl>
     <div class="acts">${t?`<a class="btn" href="sms:${esc(t)}">Text</a><a class="btn" href="tel:${esc(t)}">Call</a>`:''}<button data-he="${h.id}">Edit</button><button data-hr="${esc(h.username)}">New password</button><button data-ht="${h.id}">${h.active?'Turn off':'Turn on'}</button><button class="dec" data-hd="${h.id}">Delete</button></div></div>`}).join(''):'<div class="empty">No helpers yet. Add one below.</div>';
   $('hpast').innerHTML=o.past.length?`<div class="card">${o.past.map(p=>`<div class="note" style="margin:4px 0">${esc(fmtD(p.day))}: ${esc(p.helper||'helper removed')}</div>`).join('')}</div>`:'<div class="empty">Nothing in the last 60 days.</div>';
-  hFree()}
+  drawPay();hFree()}
 function hFree(){const k=$('had').value,n=HT&&k?HT.available.filter(a=>a.day===k).map(a=>a.name):[];$('hfree').textContent=k?(n.length?'Free that day: '+n.join(', '):'No helper has marked this day yet. They\'ll still see the request.'):''}
 $('had').oninput=hFree;$('had').min=isoD(new Date());
 async function hDo(fn,b,ok){$('am').textContent='';try{await rpc(fn,b)}catch(x){$('am').textContent=x.message;return false}await loadHelp();if(ok)$('am').textContent=ok;return true}

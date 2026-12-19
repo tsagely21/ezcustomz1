@@ -37,6 +37,7 @@ label{font-size:14px;color:var(--mute)}
 .job{border-top:1px solid var(--line);padding:12px 0 0;margin:12px 0 0}.job b{font-size:16px}
 .job pre{white-space:pre-wrap;font:14px/1.5 inherit;font-family:inherit;color:var(--mute);margin:6px 0 0}
 .acts{display:flex;gap:8px;margin-top:12px}.acts button{flex:1}
+.pw{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.pw.no{color:var(--mute)}.pw.sum{border:0;font-weight:700;font-size:18px;padding:12px 0 0}.pw.yr{border:0;color:var(--mute);font-size:14px;padding:2px 0 0}
 .empty{color:var(--mute);font-size:14px;padding:4px 2px}
 </style>
 </head>
@@ -57,6 +58,11 @@ label{font-size:14px;color:var(--mute)}
     <div id="mine"></div>
     <h2>Help needed</h2>
     <div id="open"></div>
+    <div id="pay" hidden><h2>Your pay</h2>
+    <div class="card">
+      <div class="mh"><button type="button" id="wp" aria-label="Previous week">&lsaquo;</button><b id="wt" aria-live="polite"></b><button type="button" id="wx" aria-label="Next week">&rsaquo;</button></div>
+      <div id="pl"></div>
+    </div></div>
     <h2>Days you can help</h2>
     <div class="card">
       <p class="mute" style="margin-bottom:12px">Tap a day to mark it. Tap again to clear it.</p>
@@ -77,13 +83,20 @@ const ERR={bad_login:'Wrong username or password.',too_many_tries:'Too many trie
 let tok=localStorage.getItem('ezhelp')||'',D=null,cy=new Date().getFullYear(),cm=new Date().getMonth(),busy=false;
 async function rpc(n,b){const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});
   const t=await r.text(),j=t?JSON.parse(t):null;if(!r.ok){const m=(j&&j.message)||'Something went wrong.';if(m==='bad_session'){logout();throw Error('')}throw Error(ERR[m]||m)}return j}
-function logout(){if(tok)rpc('helper_logout',{p_token:tok}).catch(()=>{});tok='';localStorage.removeItem('ezhelp');D=null;$('app').hidden=true;$('login').hidden=false}
+function logout(){if(tok)rpc('helper_logout',{p_token:tok}).catch(()=>{});tok='';localStorage.removeItem('ezhelp');D=P=null;$('app').hidden=true;$('login').hidden=false}
 $('login').onsubmit=async e=>{e.preventDefault();$('lm').textContent='';const b=e.target.querySelector('button');b.disabled=true;
   try{const r=await rpc('helper_login',{p_username:$('lu').value,p_password:$('lp').value});tok=r.token;localStorage.setItem('ezhelp',tok);$('lp').value='';await load()}
   catch(x){$('lm').textContent=x.message}b.disabled=false};
 $('out').onclick=logout;
-async function load(){try{D=await rpc('helper_get',{p_token:tok})}catch(x){if(x.message)$('am').textContent=x.message;return}
-  $('login').hidden=true;$('app').hidden=false;$('hi').textContent='Hi '+D.name;draw()}
+const usd=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),shortD=k=>new Date(k+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const wkOf=(k,n=0)=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()-d.getDay()+n);return iso(d)}; // nth day of k's week (Sunday first)
+let P=null,wk=iso(new Date()); // P = paid days [{day,cents}]; null = helper_pay.sql not run yet, section stays hidden
+function drawPay(){$('pay').hidden=!P;if(!P)return;const ds=[0,1,2,3,4,5,6].map(n=>wkOf(wk,n)),y=ds[0].slice(0,4),sum=f=>usd(P.reduce((t,p)=>f(p.day)?t+p.cents:t,0));
+  $('wt').textContent=(ds.includes(iso(new Date()))?'This week: ':'')+[ds[0],ds[6]].map(k=>shortD(k).slice(5)).join(' to ');
+  $('pl').innerHTML=ds.map(k=>{const p=P.find(p=>p.day===k);return `<div class="pw${p?'':' no'}"><span>${esc(shortD(k))}</span><span>${p?usd(p.cents):'-'}</span></div>`}).join('')+`<div class="pw sum"><span>Week total</span><span>${sum(k=>ds.includes(k))}</span></div><div class="pw yr"><span>${y} total</span><span>${sum(k=>k.startsWith(y))}</span></div>`}
+$('wp').onclick=()=>{wk=wkOf(wk,-7);drawPay()};$('wx').onclick=()=>{wk=wkOf(wk,7);drawPay()};
+async function load(){try{[D,P]=await Promise.all([rpc('helper_get',{p_token:tok}),rpc('helper_get_pay',{p_token:tok}).catch(()=>null)])}catch(x){if(x.message)$('am').textContent=x.message;return}
+  $('login').hidden=true;$('app').hidden=false;$('hi').textContent='Hi '+D.name;draw();drawPay()}
 function draw(){
   const mine=D.requests.filter(r=>r.mine),open=D.requests.filter(r=>r.status==='open');
   $('mine').innerHTML=mine.length?mine.map(r=>`<div class="card"><div class="top"><span class="when">${esc(fmtD(r.day))}</span><span class="tag cf">You're helping</span></div>
