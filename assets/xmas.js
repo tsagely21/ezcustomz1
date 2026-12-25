@@ -1,7 +1,7 @@
 /* CHRISTMAS DECOR (sale removed Dec 1; off=0 means regular prices). After end all decor switches off on its own.
    To remove: delete this file, xmas.css and the two tags before </head> in index, reviews and gallery. */
 window.XMAS=(function(){
-var off=0,end='2026-12-25',today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'}),live=today<=end;
+var off=0,end='2026-12-25',today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'}),live=today<=end,pct=today==='2026-12-25'?10:0; /* Christmas Day only: pct% off all services, ends itself at midnight Central */
 if(!live)return{off:off,end:end,live:false};
 document.documentElement.classList.add('xmas');
 var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -19,6 +19,7 @@ var SLEIGH='<svg viewBox="0 0 340 90" aria-hidden="true" fill="#f4f1ff"><g trans
 function ready(){
   var b=document.body,h=document.querySelector('header'),hero=document.querySelector('.hero'),hi=document.querySelector('.hero-in');
   var q=hero?'#quote':'index.html#quote';
+  if(pct&&h){var st=document.createElement('a');st.className='xstrip';st.href=q;st.innerHTML='<b>Christmas Day Sale</b><span>'+pct+'% off all services</span><em>Today only</em>';h.parentNode.insertBefore(st,h)}
   if(h){h.insertAdjacentHTML('afterend',lights());var lg=h.querySelector('.logo');if(lg)lg.insertAdjacentHTML('beforeend',HAT)}
   /* hero: headline tag, ornaments, flying sleigh */
   if(hero){
@@ -35,5 +36,5 @@ function snow(){var c=document.createElement('canvas'),x=c.getContext('2d'),W,H,
   var t0=0;(function f(t){requestAnimationFrame(f);if(document.hidden||ph&&t-t0<32)return;var dt=Math.min(40,t-t0||16)/16;t0=t;x.clearRect(0,0,W,H);x.fillStyle='#fff';
     F.forEach(function(a){a.y+=a.s*dt;a.x+=Math.sin(t/1400+a.p)*.3*dt;if(a.y>H+4){a.y=-4;a.x=Math.random()*W}x.globalAlpha=a.o;x.beginPath();x.arc(a.x,a.y,a.r,0,6.3);x.fill()})})(0)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();
-return{off:off,end:end,live:true};
+return{off:off,pct:pct,end:end,live:true};
 })();

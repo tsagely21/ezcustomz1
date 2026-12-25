@@ -733,7 +733,7 @@ $('md').onchange=()=>{vo();rec()};
 function vo(){const om=$('mk').value==='Other',od=$('md').value===OTH;$('vow').hidden=!(om||od);$('xmkw').hidden=!om;$('xmdw').hidden=!od}
 const veh=()=>{const om=$('mk').value==='Other',od=$('md').value===OTH,t=$('vtr').value.trim();return [$('yr').value,om?$('xmk').value.trim():$('mk').value,od?$('xmd').value.trim():$('md').value].join(' ')+(t?' ('+t+')':'')};
 /* CHRISTMAS SALE: edit in assets/xmas.js. After XMAS.end the page charges the regular prices above on its own. */
-const X=window.XMAS||{},SALE_OFF=X.live?X.off:0,usd$=n=>'$'+n.toLocaleString();
+const X=window.XMAS||{},SALE_OFF=X.live?X.off:0,PCT=X.pct||0,pcut=n=>Math.round(n*PCT/100),usd$=n=>'$'+n.toLocaleString();
 /* AMBIENT LIGHTING (trial): package priced by body type [name, coupe/sedan, truck/SUV] + add-ons. AMBK=0 = old flat AMB_OLD price, no options. AOFF = Christmas $100 off. */
 const AMBK=1,AMB_OLD=400,AOFF=SALE_OFF?(X.aoff||100):0,AK=[['Doors + dash',500,700],['Doors + dash + console',600,800]];
 let ak=-1;
@@ -745,7 +745,7 @@ const aPrice=()=>AMBK?(ak<0?0:AK[ak][aT()]-AOFF+aAdd().reduce((s,i)=>s+ +i.datas
 function achips(){
   const t=aT();
   $('amh').textContent='Package for '+(t===2?'trucks & SUVs':'coupes & sedans');
-  $('apg').innerHTML=AK.map((k,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===ak}"><span>${k[0]}</span>${AOFF?`<span class="old" aria-label="was ${usd$(k[t])}">${usd$(k[t])}</span>`:''}<span class="now">${usd$(k[t]-AOFF)}</span></button>`).join('');
+  $('apg').innerHTML=AK.map((k,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===ak}"><span>${k[0]}</span>${AOFF||PCT?`<span class="old" aria-label="was ${usd$(k[t])}">${usd$(k[t])}</span>`:''}<span class="now">${usd$(k[t]-AOFF-pcut(k[t]-AOFF))}</span></button>`).join('');
 }
 $('apg').onclick=e=>{const b=e.target.closest('button');if(!b)return;ak=+b.dataset.i;sync();refresh()};
 /* two tone: $1 per star + $100 instead of the package price (data-b); only 750 stars and up (TTMIN) */
@@ -759,10 +759,11 @@ function price(){const tt=!!$('tt').value,i=$('pkg').selectedIndex;
 price();
 $('tt').addEventListener('change',()=>{price();rec()});
 if(SALE_OFF){$('xnote').hidden=false;if(X.tg)$('xnote').textContent='Thanksgiving Day: $'+SALE_OFF+' off every package today only. Old price crossed out.'}
+if(PCT){$('xnote').hidden=false;$('xnote').textContent='Christmas Day: '+PCT+'% off all services, today only. Upgrades and add-ons included.'}
 function chips(){
   const g=$('pg');if(!g)return;
   g.innerHTML=[...$('pkg').options].filter(o=>o.dataset.n&&!o.disabled).map(o=>{
-    const now=usd$(+o.dataset.p),reg=o.dataset.reg?usd$(+o.dataset.reg):'';
+    const p=+o.dataset.p,now=usd$(p-pcut(p)),reg=o.dataset.reg||PCT?usd$(+(o.dataset.reg||p)):'';
     return `<button type="button" data-v="${o.value.replace(/"/g,'&quot;')}" aria-pressed="${o.value===$('pkg').value}">${/recommended/.test(o.textContent)?'<span class="tag">Recommended</span>':''}<span>${o.dataset.n} stars</span>${reg?`<span class="old" aria-label="was ${reg}">${reg}</span>`:''}<span class="now">${now}</span></button>`}).join('');
 }
 /* Preview opens stars.html at the picked count (#9) */
@@ -776,6 +777,7 @@ function rec(){
 
 const picks=()=>[...document.querySelectorAll('input[name=project_type]:checked')].map(i=>i.value),has=v=>picks().includes(v);
 const P=s=>+(s.selectedOptions[0].dataset.p||0);
+let CUT=0;
 function sync(){
   const am=has('Ambient lighting'),st=has('Starlight headliner'),sp=has('Speaker box / rack');
   $('sl').hidden=!st;$('sp').hidden=!sp;$('am').hidden=!(am&&AMBK);
@@ -791,12 +793,12 @@ function sync(){
     if($('logo').checked)opt.push('Custom logo');
   }
   if(am&&AMBK){aAdd().forEach(i=>opt.push(i.value));const x=+$('xs').value;if(x)opt.push(x+' extra strip'+(x>1?'s':''))}
-  const sq=$('sq').checked,sub=st&&tot?tot:0,amb=am?aPrice():0,amount=sub+amb+(sq?250:0),q=!amount&&sp,a=$('amt');
+  const sq=$('sq').checked,sub=st&&tot?tot:0,amb=am?aPrice():0,amount=sub+amb-(CUT=pcut(sub+amb))+(sq?250:0),q=!amount&&sp,a=$('amt');
   a.classList.toggle('q',q);
-  const sv=(sub?SALE_OFF:0)+(amb?AOFF:0);$('xsave').hidden=!sv;$('xsave').textContent=sv?(X.tg?'Thanksgiving sale':'Christmas sale')+': you save '+usd$(sv):'';
+  const sv=(sub?SALE_OFF:0)+(amb?AOFF:0)+CUT;$('xsave').hidden=!sv;$('xsave').textContent=sv?(X.tg?'Thanksgiving sale':PCT?'Christmas Day '+PCT+'% off':'Christmas sale')+': you save '+usd$(sv):'';
   a.innerHTML=amount?'$'+amount.toLocaleString()+'<small>USD</small>':q?'Custom quote':'&mdash;';
   const bits=[];if(st&&tot)bits.push('starlight package and options');if(amb)bits.push('ambient lighting');if(sq)bits.push('squeeze-in');
-  $('help').textContent=amount?'Estimated '+bits.join(' + ')+'.'+(sp?' Speaker build is quoted separately.':'')+(st&&!tot?' Pick a package to add it.':'')+(am&&!amb?' Pick a lighting package to add it.':''):q?'Final pricing follows review of your speaker build.':'Pick a package to see your estimate.';
+  $('help').textContent=amount?'Estimated '+bits.join(' + ')+'.'+(sp?' Speaker build is quoted separately'+(PCT?', with '+PCT+'% off':'')+'.':'')+(st&&!tot?' Pick a package to add it.':'')+(am&&!amb?' Pick a lighting package to add it.':''):q?'Final pricing follows review of your speaker build.'+(PCT?' '+PCT+'% off will be applied.':''):'Pick a package to see your estimate.';
   chips();achips();
   const it=[];if(st)it.push($('pkg').value?$('pkg').selectedOptions[0].dataset.c:'Starlights');if(am)it.push(AMBK&&ak>=0?'Ambient: '+AK[ak][0]:'Ambient lighting');if(sp)it.push('Speaker build');
   $('pl').textContent=it.length?it.join(' + '):'Not selected';
@@ -849,6 +851,7 @@ $('qf').addEventListener('submit',async e=>{
   if(!$('sl').hidden){L.push('Starlights: '+$('pkg').value);if($('up').value)L.push('Upgrades: '+$('up').value);if($('tt').value)L.push('Two tone: yes ($1 per star + $100)');if($('sr').value)L.push($('sr').value);if($('logo').checked)L.push('Custom logo: yes');}
   if(!$('sp').hidden){L.push('Speakers: '+$('sk').value+(($('rk').value)?' ('+$('rk').value+')':'')+(($('bx').value)?' ('+($('bx').value==='Other'?$('ot').value.trim():$('bx').value)+')':''))}
   if(!$('am').hidden){L.push('Ambient lighting: '+AK[ak][0]+', '+(aT()===2?'truck/SUV':'coupe/sedan')+' ('+usd$(AK[ak][aT()]-AOFF)+')');const ad=aAdd().map(i=>i.value);if(+$('xs').value)ad.push($('xs').value+' extra strips');if(ad.length)L.push('Ambient add-ons: '+ad.join(', '))}
+  if(PCT)L.push('Sale: Christmas Day '+PCT+'% off all services'+(CUT?' ('+usd$(CUT)+' off, already in the estimate)':'')+(has('Speaker box / rack')?'. Take '+PCT+'% off the speaker quote too':''));
   if($('amt').textContent.length>1)L.push('Estimate:'+$('amt').textContent.replace('USD',' USD'));
   L.push('Deposit to schedule: $'+150*(svc()||1)+' (comes out of total cost)');
   L.push('Preferred date: '+$('pd').value);if($('sq').checked)L.push('Squeeze-in: yes (+$250)');
