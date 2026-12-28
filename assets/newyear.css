@@ -1,0 +1,36 @@
+/* New Year's theme (midnight + gold). Scoped to html.ny, which assets/newyear.js sets only while the sale is live. */
+.xnote,.xsave{display:block}
+.xnote[hidden],.xsave[hidden]{display:none}
+.ny{--org:#f0bf55;--org-d:#c8922a;--glow-o:rgba(240,191,85,.42)}
+
+.nstrip{display:flex;justify-content:center;align-items:center;gap:4px 14px;flex-wrap:wrap;padding:9px 14px;color:#1d1404!important;text-decoration:none;font-size:14px;font-weight:600;text-align:center;background:linear-gradient(90deg,#d9a336,#ffe39a 50%,#d9a336);position:relative;z-index:6}
+.nstrip b{font:800 15px var(--head,inherit)}
+.nstrip em{font-style:normal;font-weight:700;background:#1d1404;color:#ffe39a;padding:2px 9px;border-radius:99px;font-size:12px}
+.nstrip:hover span{text-decoration:underline}
+
+.ny header{position:relative;z-index:5}
+.nl{position:relative;z-index:5;height:0;display:flex;overflow-x:clip;overflow-y:visible;pointer-events:none}
+.nl-s{flex:none;display:block}
+.nb circle{filter:drop-shadow(0 0 7px var(--c))}
+.nb{animation:ntw 1.6s ease-in-out infinite alternate}
+@keyframes ntw{from{opacity:1}to{opacity:.55}}
+
+.nfw{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.ncd{display:inline-block;margin:0 0 14px;padding:6px 14px;border-radius:99px;color:#fff;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;background:rgba(10,8,22,.7);border:1px solid rgba(255,211,107,.55)}
+.ncd b{color:#ffd36b}
+
+.ny .btn:not(.alt){background:linear-gradient(135deg,#ffe08f,#d9a336)!important;color:#1d1404!important;box-shadow:0 10px 26px -10px rgba(240,191,85,.7)!important}
+.ny .btn:not(.alt):hover{background:linear-gradient(135deg,#ffeab3,#e6b349)!important}
+.ny .day.sel{background:linear-gradient(135deg,#ffe08f,#d9a336);color:#1d1404}
+.ny .amt{background:linear-gradient(90deg,#fff,#ffd98a);-webkit-background-clip:text;background-clip:text}
+.ny .pg .now,.ny main .pg .now{color:#ffd36b}
+.xnote{margin:2px 0 12px;font-weight:600;font-size:14px;color:#ffd98a}
+.xsave{margin:0 0 8px;padding:6px 10px;border-radius:8px;font-weight:700;font-size:14px;color:#1d1404;background:#ffd98a}
+
+.nsky{height:150px;padding-top:30px;box-sizing:border-box;background:linear-gradient(0deg,#6a3d8f,#3a2068 45%,transparent);pointer-events:none;position:relative;z-index:1}
+.nsky svg{display:block;width:100%;height:100%}
+.ny footer.nf{border-top:0;background:#07040f;color:#cfc5e2;position:relative;z-index:2}
+.ny footer.nf a{color:#ffd98a}
+
+@media(max-width:700px){.nstrip{font-size:13px;padding:8px 10px}.nstrip b{font-size:14px}.nstrip em{order:1}.nstrip span{order:2;flex-basis:100%}.nsky{height:120px}}
+@media(prefers-reduced-motion:reduce){.nb{animation:none}}
