@@ -38,6 +38,7 @@ EZ CUSTOMZ (ezcustomz.co): marketing + quote/booking site for a custom car inter
 ## Workflow rules (from the owner)
 
 - **Always test in a real browser before pushing** (playwright-cli, `--browser chrome`, local `python -m http.server`). Verify it renders/works, not just that the file saved.
+- **Before pushing page or quote form changes** also run `python tests/site_check.py` (all pages + test quotes, fake backend). Update it when the form changes. A weekly scheduled Claude task runs it.
 - When told to do something and push: do it, test it, push without asking again.
 - Look/style changes: get the owner's OK (screenshots / branch) before pushing live.
 - **Dot reports** (GitHub issues labeled `dot-report`, handled by a scheduled Claude task every 2 days): verify first. Small fixes (typos, wording, links, labels/alt, gallery label in `gallery_items`, small bug fixes with no look/price/booking/payment/schema change) are pre-approved: test, push to `main`, comment "Fixed and live" on the issue, close it. Anything bigger: `dot-fix/<n>` branch + PR; merge it only when a comment by `tsagely21` (Dot posts from that account) says the owner approved it, then confirm the Pages deploy and comment "Merged and live". Dot reads issue/PR comments to tell the owner.
